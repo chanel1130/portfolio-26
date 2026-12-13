@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chanel Feng</title>
+
+  <!-- Figma uses "Instrument Sans" throughout -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@100;200;300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css?v=108" />
+  <link rel="stylesheet" href="debug-panel.css?v=5" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <!-- Logo left, nav center, resume right (3-column grid — see
+       .site-header, style.css). Minimal + small type per spec. -->
+  <header class="site-header">
+    <a class="logo" href="index.html"><span class="logo-mark">(c.f)</span> chanel feng</a>
+
+    <nav class="main-nav">
+      <a href="#work" class="active">work</a>
+      <a href="playground.html">playground</a>
+      <a href="about.html">about</a>
+    </nav>
+
+    <!-- No destination (per feedback) — just the resume button/icon,
+         visually present but not an actual link. -->
+    <span class="resume-link">
+      resume
+      <img src="assets/icon-resume-arrow.svg" alt="" class="resume-link-icon" width="10" height="10" />
+    </span>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <main class="hero">
+
+    <!-- Center: either hero (see CONFIG.site.version, applyLandingVersion()
+         in script.js). Version 1, below, is the original bracket sequence —
+         archived here exactly as it was. Version 2 has no markup of its own
+         here: script.js builds and mounts just the code sketch + its two
+         sliders into .hero-center directly when that version is active. -->
+    <div class="hero-center">
+      <div class="hero-center-v1" id="heroCenterV1">
+        <div class="bracket" id="bracket">
+          <span class="bracket-char bracket-open">(</span>
+          <!-- content gets swapped by script.js; width is animated on the wrapper -->
+          <div class="bracket-content-wrap" id="bracketContentWrap">
+            <div class="bracket-content" id="bracketContent"></div>
+          </div>
+          <span class="bracket-char bracket-close">)</span>
+        </div>
+
+        <!-- Chapter dots + play/pause, sits under the brackets -->
+        <div class="bracket-controls">
+          <div class="chapter-dots" id="chapterDots">
+            <!-- dots injected by script.js, one per chapter -->
+          </div>
+          <button class="play-toggle" id="playToggle" aria-label="Pause autoplay">
+            <span class="icon-pause"><span></span><span></span></span>
+            <span class="icon-play"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-left: big name + intro line with underlined nav-words -->
+    <div class="hero-bottom">
+      <h1 class="hero-name chapter-trigger" data-chapter="intro">chanel f.</h1>
+      <p class="hero-intro">
+        I'm a
+        <span class="underline-word chapter-trigger" data-chapter="design">product designer</span>
+        who
+        <span class="underline-word chapter-trigger" data-chapter="code">codes</span>,
+        makes
+        <span class="underline-word chapter-trigger" data-chapter="art">art</span>,
+        and tells
+        <span class="underline-word chapter-trigger" data-chapter="story">stories</span>.
+      </p>
+    </div>
+
+  </main>
+
+  <!-- ===== FEATURED WORK ===== -->
+  <!-- Cards are rendered from CONFIG.work (config.js) by renderWorkCards()
+       in script.js — not hardcoded here — so the debug panel's text fields
+       (title/tags/description per card) can edit them live. The heading
+       types itself out once scrolled into view (see initScrollTypewriter). -->
+  <section class="featured-work" id="work">
+    <h2 class="section-heading typewriter-on-scroll" data-text="/* Featured Work */">&nbsp;</h2>
+    <div class="work-grid" id="workGrid"></div>
+  </section>
+
+  <!-- Follows the cursor while hovering a work card — same cursor-following
+       typewriter pill as about.html's gallery (mountWorkCardHover, script.js;
+       reuses .about-gallery-tooltip's look). -->
+  <div class="about-gallery-tooltip" id="workCardTooltip" hidden></div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-connect">
+      <h2 class="footer-connect-title">let's connect :)</h2>
+      <p class="footer-connect-sub">meet me in NYC for coffee, cocktails, and art events!</p>
+    </div>
+
+    <div class="footer-social">
+      <a href="https://www.linkedin.com/in/chanelfeng/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="footer-social-icon footer-social-icon--linkedin"></span></a>
+      <a href="https://www.instagram.com/chanel_feng0102/" target="_blank" rel="noopener" aria-label="Instagram"><span class="footer-social-icon footer-social-icon--instagram"></span></a>
+      <a href="https://github.com/chanel1130" target="_blank" rel="noopener" aria-label="GitHub"><span class="footer-social-icon footer-social-icon--github"></span></a>
+      <a href="mailto:chanelfeng12@gmail.com" aria-label="Email"><span class="footer-social-icon footer-social-icon--email"></span></a>
+    </div>
+
+    <!-- A photo "stuck on a spring": two fixed anchor dots, connected by
+         curvy strings to the photo's own top corners — drag the photo and
+         the strings stretch to follow; let go and it bounces back to rest.
+         Built and driven by mountFooterSpring() in script.js (plain DOM +
+         SVG, no p5 — this one's just 2 points and a couple of curves, so
+         it doesn't need a whole canvas). -->
+    <div class="footer-spring" id="footerSpring">
+      <svg class="footer-spring-lines" id="footerSpringLines"></svg>
+      <img class="footer-spring-photo" id="footerSpringPhoto" src="assets/signature-2.png" alt="" draggable="false" />
+    </div>
+
+    <!-- Same "(c.f)" block as the hero signature, smaller, per feedback. -->
+    <div class="footer-mini">
+      <p class="footer-mini-mark">(c.f)</p>
+      <p class="footer-mini-bio">Studying at Pratt Institute<br />Based in NYC</p>
+      <p class="footer-mini-copyright">© 2026  Chanel Feng</p>
+    </div>
+  </footer>
+
+  <!-- Debug panel toggle: also press "d" -->
+  <button id="debugToggle" class="debug-toggle" aria-label="Toggle animation debug panel" title="Animation debug panel (d)">⚙</button>
+  <div id="debugPanel" class="debug-panel" hidden></div>
+
+  <!-- p5.js, instance mode only — the code chapter's sketch creates its own
+       scoped instance so it never touches the global namespace or clashes
+       with this page's own setup()/draw()/mousePressed()/keyPressed(). -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js"></script>
+
+  <script src="config.js?v=62"></script>
+  <script src="footer-spring.js?v=1"></script>
+  <script src="header-scroll.js?v=1"></script>
+  <script src="script.js?v=80"></script>
+  <script src="code-sketch.js?v=24"></script>
+  <script src="bake-config.js?v=1"></script>
+  <script src="debug-panel.js?v=44"></script>
+</body>
+</html>

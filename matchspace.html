@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>matchspace — Chanel Feng</title>
+
+  <!-- Figma uses "Instrument Sans" throughout -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@100;200;300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css?v=108" />
+  <link rel="stylesheet" href="debug-panel.css?v=5" />
+</head>
+<body class="case-study-page case-study-page--matchspace">
+
+  <!-- ===== HEADER ===== -->
+  <!-- Identical markup to the other pages' — same site-wide header everywhere. -->
+  <header class="site-header">
+    <a class="logo" href="index.html"><span class="logo-mark">(c.f)</span> chanel feng</a>
+
+    <nav class="main-nav">
+      <a href="index.html#work">work</a>
+      <a href="playground.html">playground</a>
+      <a href="about.html">about</a>
+    </nav>
+
+    <!-- No destination (per feedback) — just the resume button/icon,
+         visually present but not an actual link. -->
+    <span class="resume-link">
+      resume
+      <img src="assets/icon-resume-arrow.svg" alt="" class="resume-link-icon" width="10" height="10" />
+    </span>
+  </header>
+
+  <!-- ===== CASE STUDY ===== -->
+  <!-- Rebuilt to strictly follow Figma's "Outline 3" frame (node 1046:1559,
+       matchspace page) — that frame has no sub-layers of its own (it's one
+       flattened canvas, confirmed via get_metadata returning it as a
+       self-closing tag), so everything below is read directly off a
+       full-resolution screenshot of it, top to bottom, rather than
+       reconstructed from nearby sibling nodes. -->
+  <main class="case-content">
+
+    <!-- Hero: the solution carousel's cover shot. -->
+    <img class="case-hero-video" src="assets/work-images/matchspace-solution-img-1.jpg" alt="matchspace dashboard on a laptop screen" />
+
+    <p class="case-hero-tagline">Designing <span class="case-hero-tagline-highlight--matchspace">a client-centered dashboard</span> for real estate agents.</p>
+
+    <div class="case-body">
+      <!-- Breadcrumb + chapter nav — sticky as one unit while you scroll
+           the content column. "Reflection" is in Figma's own chapter list
+           but has no content yet in Outline 3, so it's left out here too,
+           same precedent as the other case studies' own build-up. -->
+      <div class="case-sidebar">
+        <a class="case-breadcrumb" href="index.html#work">← Work / <strong>matchspace</strong></a>
+        <nav class="case-nav">
+          <a href="#overview" class="active">Overview</a>
+          <a href="#solution">Solution</a>
+          <a href="#key-flows">Key Flows</a>
+          <a href="#research-design-process">Research &amp; Design Process</a>
+          <a href="#design-system">Design System</a>
+        </nav>
+      </div>
+
+      <div class="case-main">
+        <div class="case-role-row">
+          <div>
+            <p class="case-role-col-label">Role</p>
+            <p class="case-role-col-value">Product Designer</p>
+          </div>
+          <div>
+            <p class="case-role-col-label">Team</p>
+            <p class="case-role-col-value">3 Designers</p>
+          </div>
+          <div>
+            <p class="case-role-col-label">Timeline</p>
+            <p class="case-role-col-value">3 Months</p>
+          </div>
+          <div>
+            <p class="case-role-col-label">Scope</p>
+            <p class="case-role-col-value">User Research<br />Prototyping<br />User Testing</p>
+          </div>
+        </div>
+
+        <div class="case-sections">
+          <!-- Overview: the CRM agents already have, what it misses, and the
+               design opportunity that follows — straight from Figma's own
+               2 small node-diagrams (CRM -> one client record, and
+               what's really in the agent's head -> client trust). -->
+          <section class="case-section" id="overview">
+            <p class="case-subtitle">Overview</p>
+            <h2 class="case-title">Real estate CRMs<sup>*</sup> help agents keep things at one place</h2>
+            <p class="case-description">*Client relationship management systems</p>
+
+            <figure class="case-diagram">
+              <img class="case-diagram-image" src="assets/work-images/matchspace-crm-diagram.png" alt="Contacts, showings, listings, documents and follow-ups all flow into a CRM, producing one client record" />
+            </figure>
+
+            <h3 class="case-title case-title--continued">&hellip;but what really matters stays in the agent&rsquo;s head.</h3>
+            <p class="case-description">4 of 5 agents we interviewed didn&rsquo;t use CRMs day to day. Logging feels like extra work, and records stay static while clients&rsquo; needs keep changing.</p>
+
+            <figure class="case-diagram">
+              <img class="case-diagram-image" src="assets/work-images/matchspace-agent-head-diagram.png" alt="What they loved, top priorities, changing needs, deal-breakers and lifestyle all stay in the agent's head, producing client trust" />
+            </figure>
+
+            <p class="case-subtitle" style="margin-top: 48px;">Design Opportunity</p>
+            <h2 class="case-title">How might we help agents keep track of each client&rsquo;s evolving needs, without adding extra work?</h2>
+          </section>
+
+          <!-- Solution: one static shot (per Figma) of an agent reviewing
+               matchspace on a laptop, with the brand identity panel below —
+               replaced the earlier auto-scrolling carousel of 4 photos. -->
+          <section class="case-section" id="solution">
+            <p class="case-subtitle">Solution</p>
+            <h2 class="case-title">Introducing <strong class="case-title-highlight--matchspace">matchspace</strong></h2>
+            <p class="case-description">A client-centered dashboard that turns showing notes into up-to-date client priorities and better matches. Agents capture notes on the go with the mobile app, then review and act on them on desktop.</p>
+            <figure class="case-diagram">
+              <img class="case-diagram-image" src="assets/work-images/matchspace-solution.jpg" alt="An agent and client reviewing matchspace on a laptop, with the matchspace brand identity" />
+            </figure>
+
+            <div class="case-principles" style="margin-top: 40px;">
+              <div class="case-principle">
+                <div class="case-principle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>
+                <p class="case-principle-title">One-click notes</p>
+                <p class="case-description">Record a voice memo; AI writes the summary.</p>
+              </div>
+              <div class="case-principle">
+                <div class="case-principle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg></div>
+                <p class="case-principle-title">Priority analysis</p>
+                <p class="case-description">Notes become ranked client priorities.</p>
+              </div>
+              <div class="case-principle">
+                <div class="case-principle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v10l7 4"/></svg></div>
+                <p class="case-principle-title">Client insights</p>
+                <p class="case-description">See every client&rsquo;s status at a glance.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Key Flows: Chanel's own 4 screen recordings (from Downloads,
+               "matchspace - flow 1-4.mp4") — same .case-flow template as
+               NYU GO's own Key Flows section. -->
+          <section class="case-section" id="key-flows">
+            <p class="case-subtitle">Key Flows</p>
+            <h2 class="case-title">Spend a day with matchspace&hellip;</h2>
+            <p class="case-flow-intro">Imagine yourself as a residential real estate agent, and you are showing a property to one of your clients this morning.</p>
+
+            <div class="case-flow-stack">
+              <p class="case-flow-stack-label">Flow 1 &middot; During the showing</p>
+              <p class="case-flow-stack-title">Capture a note</p>
+              <video class="case-flow-stack-video" src="assets/work-videos/matchspace-flow-1.mp4" muted loop autoplay playsinline></video>
+              <p class="case-description">Tap the mic during a showing and just talk. matchspace transcribes the memo, summarizes what the client loved, their concerns and next steps, and suggests tags.</p>
+            </div>
+
+            <div class="case-flow-stack">
+              <p class="case-flow-stack-label">Flow 2 &middot; After the showing</p>
+              <p class="case-flow-stack-title">Confirm priorities &amp; receive matches</p>
+              <video class="case-flow-stack-video" src="assets/work-videos/matchspace-flow-2.mp4" muted loop autoplay playsinline></video>
+              <p class="case-description">Review suggested priority changes, each backed by the client&rsquo;s own words. Accept what&rsquo;s right, and the client&rsquo;s matches update instantly.</p>
+            </div>
+
+            <div class="case-flow-stack">
+              <p class="case-flow-stack-label">Flow 3 &middot; After the showing</p>
+              <p class="case-flow-stack-title">Retrieve past notes</p>
+              <video class="case-flow-stack-video" src="assets/work-videos/matchspace-flow-3.mp4" muted loop autoplay playsinline></video>
+              <p class="case-description">Find any past note in seconds by client, property, or tag, with the summary and full transcript side by side.</p>
+            </div>
+
+            <div class="case-flow-stack">
+              <p class="case-flow-stack-label">Flow 4 &middot; Before calling it a day</p>
+              <p class="case-flow-stack-title">Client insights at a glance</p>
+              <video class="case-flow-stack-video" src="assets/work-videos/matchspace-flow-4.mp4" muted loop autoplay playsinline></video>
+              <p class="case-description">Zoom out to see all clients at once: where each one is in the pipeline, what buyers want most, and the latest activity.</p>
+            </div>
+          </section>
+
+          <!-- Research & Design Process: Figma's biggest section by far —
+               market research, user interviews, the June persona, the
+               design goal + 3 principles, card sorting / tree testing,
+               low-fi usability testing, then the 3 key iterations (the
+               only part of this page that was already correctly scoped
+               before this rebuild). -->
+          <section class="case-section" id="research-design-process">
+            <p class="case-subtitle">Research &amp; Design Process</p>
+
+            <div class="case-research-stats">
+              <div class="case-research-stat">
+                <p class="case-research-stat-number">5</p>
+                <p class="case-research-stat-label">Interviews</p>
+              </div>
+              <div class="case-research-stat">
+                <p class="case-research-stat-number">6</p>
+                <p class="case-research-stat-label">Card sorts</p>
+              </div>
+              <div class="case-research-stat">
+                <p class="case-research-stat-number">7</p>
+                <p class="case-research-stat-label">Tree tests</p>
+              </div>
+              <div class="case-research-stat">
+                <p class="case-research-stat-number">5</p>
+                <p class="case-research-stat-label">Low-fi user tests</p>
+              </div>
+              <div class="case-research-stat">
+                <p class="case-research-stat-number">3+</p>
+                <p class="case-research-stat-label">Iterations</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-insight-title">Market Research</h3>
+            <h2 class="case-title" style="margin-top: 6px;">Real estate tools on the market focus on documenting and provide few insights.</h2>
+            <p class="case-description">We reviewed popular real estate CRMs that agents use to manage clients and listings.</p>
+
+            <figure class="case-diagram">
+              <img class="case-diagram-image" src="assets/work-images/matchspace-market-research-screenshot.png" alt="Client profile and client list in a typical real estate CRM" />
+              <figcaption class="case-figure-caption">Client profile and client list in a typical real estate CRM.</figcaption>
+            </figure>
+
+            <p class="case-description" style="margin-top: 32px;">In our interviews, 4 of 5 agents didn&rsquo;t consider CRMs part of their workflow. They&rsquo;d rather keep everything in their head.</p>
+
+            <div class="case-compare-2col">
+              <div class="case-compare-col">
+                <p class="case-compare-title">Tedious</p>
+                <p class="case-description">Re-typing data they already have: extra work, wasted time, unnecessary paperwork.</p>
+              </div>
+              <div class="case-compare-col">
+                <p class="case-compare-title">Uninformative</p>
+                <p class="case-description">The data they enter just sits there and tells them nothing new.</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-insight-title">User Interviews</h3>
+            <h2 class="case-title" style="margin-top: 6px;">Agents spend most of their time building relationships with their clients.</h2>
+            <p class="case-description">We conducted 30-min interviews with 5 real estate professionals and synthesized the notes.</p>
+
+            <figure class="case-diagram">
+              <video class="case-diagram-image" src="assets/work-videos/matchspace-affinity-diagram-animation.mp4" autoplay loop muted playsinline aria-label="An affinity diagram of interview notes clustered into 6 themes: client trust, platform/tools, work style, tracking client info, agents' experience, and in-person communication, zooming into each cluster's key notes"></video>
+              <figcaption class="case-figure-caption">Affinity diagram: 34 interview notes clustered into 6 themes.</figcaption>
+            </figure>
+
+            <div class="case-insight">
+              <p class="case-insight-label">Insight 01</p>
+              <h3 class="case-title" style="margin-top: 4px;">An agent&rsquo;s job is a people job</h3>
+              <p class="case-description">Agents spend most of their time building relationships.</p>
+              <div class="case-insight-quote">
+                <p class="case-insight-quote-text">&ldquo;My clients need us to hold their hand at every step.&rdquo;</p>
+                <p class="case-insight-quote-attribution">&ndash; Real estate agent #3, interview</p>
+              </div>
+            </div>
+
+            <div class="case-insight">
+              <p class="case-insight-label">Insight 02</p>
+              <h3 class="case-title" style="margin-top: 4px;">Client data is dynamic</h3>
+              <p class="case-description">Clients&rsquo; needs and priorities keep changing in unexpected ways.</p>
+              <div class="case-insight-quote">
+                <p class="case-insight-quote-text">&ldquo;We have to educate them about their priorities.&rdquo;</p>
+                <p class="case-insight-quote-attribution">&ndash; Real estate agent #2, interview</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-insight-title">Persona</h3>
+            <h2 class="case-title" style="margin-top: 6px;">Meet June, a residential agent who keeps 10+ clients&rsquo; needs in her head.</h2>
+            <p class="case-description">We synthesized our interview findings into a primary persona: a residential buyer&rsquo;s agent.</p>
+
+            <figure class="case-diagram">
+              <img class="case-diagram-image" src="assets/work-images/matchspace-persona-card.png" alt="June Chen, Residential Buyer's Agent, 35, New York, 6+ years in real estate, with her goals, pain points and needs" />
+            </figure>
+
+            <h3 class="case-title case-insight-title">Design Goal</h3>
+            <h2 class="case-title" style="margin-top: 6px;">Build a dashboard that helps agents track evolving client needs and find them the best match.</h2>
+            <p class="case-description">3 design principles</p>
+
+            <div class="case-principles">
+              <div class="case-principle">
+                <div class="case-principle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>
+                <p class="case-principle-title">Capture in the moment</p>
+                <p class="case-description">Agents shouldn&rsquo;t have to choose between being present with a client and taking notes.</p>
+              </div>
+              <div class="case-principle">
+                <div class="case-principle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <p class="case-principle-title">Turn notes into next steps</p>
+                <p class="case-description">Every conversation should move the search forward, not just get filed away.</p>
+              </div>
+              <div class="case-principle">
+                <div class="case-principle-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v10l7 4"/></svg></div>
+                <p class="case-principle-title">See the whole picture</p>
+                <p class="case-description">Agents should understand every client, and their whole business, at a glance.</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-insight-title">Card Sorting &amp; Tree Testing</h3>
+            <h2 class="case-title" style="margin-top: 6px;">Organized the way agents think: <strong>by client and by task flow</strong>.</h2>
+            <p class="case-description">We conducted 6 card sorting and 7 tree testing sessions to inform the sitemap design.</p>
+
+            <figure class="case-diagram">
+              <img class="case-diagram-image" src="assets/work-images/matchspace-sitemap-diagram.png" alt="Tree-testing informed sitemap: Home, Clients and Notes as main sections, with Properties, Deals and Resources out of scope" />
+              <figcaption class="case-figure-caption">Tree-testing informed sitemap</figcaption>
+            </figure>
+
+            <h3 class="case-title case-insight-title">Low-fi User Tests</h3>
+            <h2 class="case-title" style="margin-top: 6px;">We identified where agents got stuck in the four key flows</h2>
+            <p class="case-description">We ran 5 moderated tests on a low-fi prototype across 4 tasks: create a note, confirm priorities, reorder priorities, and move a property.</p>
+
+            <figure class="case-diagram">
+              <video class="case-diagram-image" src="assets/work-videos/matchspace-lowfi-prototype-animation.mp4" autoplay loop muted playsinline aria-label="Low-fi prototype annotated with test findings by task, zooming into each finding"></video>
+              <figcaption class="case-figure-caption">Low-fi prototype annotated with test findings by task.</figcaption>
+            </figure>
+
+            <div class="case-findings">
+              <div>
+                <p class="case-finding-label">Finding 01</p>
+                <p class="case-finding-title">Not enough visual feedback after an action</p>
+                <p class="case-finding-quote">&ldquo;I hit save&hellip; did it work? Where did my note go?&rdquo;</p>
+              </div>
+              <div>
+                <p class="case-finding-label">Finding 02</p>
+                <p class="case-finding-title">Suggestions with no visible explanations</p>
+                <p class="case-finding-quote">&ldquo;Aren&rsquo;t these already saved from my notes?&rdquo;</p>
+              </div>
+              <div>
+                <p class="case-finding-label">Finding 03</p>
+                <p class="case-finding-title">Confusing column names in the property pipeline</p>
+                <p class="case-finding-quote">&ldquo;Suggested&hellip;are these properties that I suggested to my clients?&rdquo;</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-insight-title">Key Iterations</h3>
+
+            <h3 class="case-title case-title--continued case-iteration-title"><span class="case-iteration-number">01</span>Showing more visual feedback after an action</h3>
+            <div class="case-compare">
+              <div class="case-compare-item">
+                <p class="case-compare-label">Before</p>
+                <img class="case-compare-image" src="assets/work-images/matchspace-beat1-before.png" alt="Before: no feedback after saving a note" />
+                <p class="case-compare-caption">No feedback after saving</p>
+              </div>
+              <div class="case-compare-item case-compare-item--highlight">
+                <p class="case-compare-label">After</p>
+                <img class="case-compare-image" src="assets/work-images/matchspace-beat1-after.png" alt="After: a 'Note saved' banner" />
+                <p class="case-compare-caption">A &ldquo;Note saved&rdquo; banner</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-title--continued case-iteration-title"><span class="case-iteration-number">02</span>Showing the evidence behind each AI-suggested change</h3>
+            <div class="case-compare">
+              <div class="case-compare-item">
+                <p class="case-compare-label">Iteration 1</p>
+                <img class="case-compare-image" src="assets/work-images/matchspace-beat2-iter1.png" alt="Iteration 1: a blinking red dot flags a changed priority" />
+                <p class="case-compare-caption">Blinking red dot</p>
+              </div>
+              <div class="case-compare-item">
+                <p class="case-compare-label">Iteration 2</p>
+                <img class="case-compare-image" src="assets/work-images/matchspace-beat2-iter2.png" alt="Iteration 2: tags plus accept/dismiss, evidence behind a '?' icon" />
+                <p class="case-compare-caption">Tags + accept / dismiss + &ldquo;?&rdquo;</p>
+              </div>
+              <div class="case-compare-item case-compare-item--highlight">
+                <p class="case-compare-label">Final</p>
+                <img class="case-compare-image" src="assets/work-images/matchspace-beat2-final.png" alt="Final: the evidence shown right on the priority card" />
+                <p class="case-compare-caption">Dropdown with the evidence</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-title--continued case-iteration-title"><span class="case-iteration-number">03</span>Clearer names for the property pipeline</h3>
+            <div class="case-compare">
+              <div class="case-compare-item">
+                <p class="case-compare-label">Before</p>
+                <img class="case-compare-image" src="assets/work-images/matchspace-beat3-before.png" alt="Before: columns labeled Suggested, To show, Shortlisted" />
+                <p class="case-compare-caption">Suggested &middot; To show &middot; Shortlisted</p>
+              </div>
+              <div class="case-compare-item case-compare-item--highlight">
+                <p class="case-compare-label">After</p>
+                <img class="case-compare-image" src="assets/work-images/matchspace-beat3-after.png" alt="After: columns labeled Matches, To show, Client's fav" />
+                <p class="case-compare-caption">Matches &middot; To show &middot; Client&rsquo;s fav</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Design System: Figma's own closing showcase (logo, color,
+               typography, components) — a straight image crop of that
+               panel, same as the other diagrams/screenshots above, rather
+               than rebuilt in markup. No separate <h2> title here — the
+               image already carries its own "Design system" heading. -->
+          <section class="case-section" id="design-system">
+            <p class="case-subtitle">Design System</p>
+
+            <figure class="case-diagram">
+              <img class="case-diagram-image" src="assets/work-images/matchspace-designsystem-panel.png" alt="matchspace's design system: logo, primary red and neutral colors, Plus Jakarta Sans typography, and UI components like buttons, tags and cards" />
+            </figure>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <!-- Identical markup to the other pages'. -->
+  <footer class="site-footer">
+    <div class="footer-connect">
+      <h2 class="footer-connect-title">let's connect :)</h2>
+      <p class="footer-connect-sub">meet me in NYC for coffee, cocktails, and art events!</p>
+    </div>
+
+    <div class="footer-social">
+      <a href="https://www.linkedin.com/in/chanelfeng/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="footer-social-icon footer-social-icon--linkedin"></span></a>
+      <a href="https://www.instagram.com/chanel_feng0102/" target="_blank" rel="noopener" aria-label="Instagram"><span class="footer-social-icon footer-social-icon--instagram"></span></a>
+      <a href="https://github.com/chanel1130" target="_blank" rel="noopener" aria-label="GitHub"><span class="footer-social-icon footer-social-icon--github"></span></a>
+      <a href="mailto:chanelfeng12@gmail.com" aria-label="Email"><span class="footer-social-icon footer-social-icon--email"></span></a>
+    </div>
+
+    <!-- Same photo-on-a-spring as every other page's footer. -->
+    <div class="footer-spring" id="footerSpring">
+      <svg class="footer-spring-lines" id="footerSpringLines"></svg>
+      <img class="footer-spring-photo" id="footerSpringPhoto" src="assets/signature-2.png" alt="" draggable="false" />
+    </div>
+
+    <div class="footer-mini">
+      <p class="footer-mini-mark">(c.f)</p>
+      <p class="footer-mini-bio">Studying at Pratt Institute<br />Based in NYC</p>
+      <p class="footer-mini-copyright">© 2026  Chanel Feng</p>
+    </div>
+  </footer>
+
+  <!-- Debug panel toggle: also press "d" -->
+  <button id="debugToggle" class="debug-toggle" aria-label="Toggle animation debug panel" title="Animation debug panel (d)">⚙</button>
+  <div id="debugPanel" class="debug-panel" hidden></div>
+
+  <script src="config.js?v=62"></script>
+  <script src="footer-spring.js?v=1"></script>
+  <script src="header-scroll.js?v=1"></script>
+  <script src="matchspace.js?v=2"></script>
+  <script src="bake-config.js?v=1"></script>
+  <script src="debug-panel.js?v=44"></script>
+</body>
+</html>

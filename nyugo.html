@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYU GO — Chanel Feng</title>
+
+  <!-- Figma uses "Instrument Sans" throughout -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@100;200;300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css?v=108" />
+  <link rel="stylesheet" href="debug-panel.css?v=5" />
+</head>
+<body class="case-study-page case-study-page--nyugo">
+
+  <!-- ===== HEADER ===== -->
+  <!-- Identical markup to the other pages' — same site-wide header everywhere. -->
+  <header class="site-header">
+    <a class="logo" href="index.html"><span class="logo-mark">(c.f)</span> chanel feng</a>
+
+    <nav class="main-nav">
+      <a href="index.html#work">work</a>
+      <a href="playground.html">playground</a>
+      <a href="about.html">about</a>
+    </nav>
+
+    <!-- No destination (per feedback) — just the resume button/icon,
+         visually present but not an actual link. -->
+    <span class="resume-link">
+      resume
+      <img src="assets/icon-resume-arrow.svg" alt="" class="resume-link-icon" width="10" height="10" />
+    </span>
+  </header>
+
+  <!-- ===== CASE STUDY ===== -->
+  <main class="case-content">
+
+    <!-- Hero: the Figma prototype's own animation, exported as a muted
+         looping video (see CLAUDE.md's media convention) — same clip used
+         as the Featured Work card's thumbnail (CONFIG.work, config.js). -->
+    <video
+      class="case-hero-video"
+      src="assets/work-videos/nyugo-hero.mp4"
+      muted
+      loop
+      autoplay
+      playsinline
+    ></video>
+
+    <p class="case-hero-tagline">A <span class="case-hero-tagline-highlight">shuttle app</span> that truly serves students.</p>
+
+    <div class="case-body">
+      <!-- Breadcrumb + chapter nav — sticky as one unit while you scroll
+           the content column. Only #impact exists so far; the rest of
+           these ids arrive with their own sections later. -->
+      <div class="case-sidebar">
+        <a class="case-breadcrumb" href="index.html#work">← Work / <strong>NYU GO</strong></a>
+        <nav class="case-nav">
+          <a href="#impact" class="active">Impact</a>
+          <a href="#overview">Overview</a>
+          <a href="#design-goal">Design Goal</a>
+          <a href="#key-flows">Key Flows</a>
+          <a href="#research-design-process">Research &amp; Design Process</a>
+          <a href="#engineering-iterations">Engineering &amp; Iterations</a>
+          <a href="#reflection">Reflection</a>
+        </nav>
+      </div>
+
+      <div class="case-main">
+        <div class="case-role-row">
+          <div>
+            <p class="case-role-col-label">Role</p>
+            <p class="case-role-col-value">Founding Product Designer</p>
+          </div>
+          <div>
+            <p class="case-role-col-label">Team</p>
+            <p class="case-role-col-value">1 Designer<br />1 Engineer</p>
+          </div>
+          <div>
+            <p class="case-role-col-label">Timeline</p>
+            <p class="case-role-col-value">5 Months</p>
+          </div>
+          <div>
+            <p class="case-role-col-label">Scope</p>
+            <p class="case-role-col-value">User Research<br />Prototyping<br />User Testing</p>
+          </div>
+        </div>
+
+        <div class="case-sections">
+          <!-- The reusable subtitle/title/description template — every
+               section below (Overview, Design Goal, ...) is this same
+               trio, just with its own copy. Gaps/font sizes: debug panel's
+               "Case study" section (CONFIG.caseStudy.template, config.js). -->
+          <section class="case-section" id="impact">
+            <p class="case-subtitle">Impact</p>
+            <h2 class="case-title"><strong>300+</strong> Users within the first week of launch, with <strong>15+</strong> daily returning users in the following months</h2>
+            <p class="case-description">We launched NYU GO 1.0 in August 2025, and students have kept coming back! 🎉</p>
+
+            <!-- Figma's own 4-tile metrics row (node 470:62400) — numbers in
+                 the theme teal, gray labels, each on its own faint tile.
+                 Each number counts up from 0 the first time it scrolls into
+                 view (initImpactMetricCountUp, nyugo.js) — data-count-target
+                 is the plain numeric end value, data-count-suffix is
+                 whatever follows it ("+", "%"), and the starting "0..."
+                 text is just a placeholder for no-JS/reduced-motion. -->
+            <div class="case-impact-metrics">
+              <div class="case-impact-metric">
+                <p class="case-impact-metric-number" data-count-target="300" data-count-suffix="+">0+</p>
+                <p class="case-impact-metric-label">First week users</p>
+              </div>
+              <div class="case-impact-metric">
+                <p class="case-impact-metric-number" data-count-target="14" data-count-suffix="%">0%</p>
+                <p class="case-impact-metric-label">First week bounce rate</p>
+              </div>
+              <div class="case-impact-metric">
+                <p class="case-impact-metric-number" data-count-target="15" data-count-suffix="+">0+</p>
+                <p class="case-impact-metric-label">Daily returning users</p>
+              </div>
+              <div class="case-impact-metric">
+                <p class="case-impact-metric-number" data-count-target="1200" data-count-suffix="+">0+</p>
+                <p class="case-impact-metric-label">Monthly page views</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Two title/description beats sharing one "Overview" subtitle —
+               the shuttle service's reach, then the competing app it
+               frustrates students today (the problem NYU GO answers). -->
+          <section class="case-section" id="overview">
+            <p class="case-subtitle">Overview</p>
+            <h2 class="case-title">The shuttle service is essential to NYU students' life</h2>
+
+            <!-- Figma's own "overview-map" group, exported as one flat
+                 image (its background + drop shadow baked in) rather than
+                 rebuilt from the raw map screenshot + CSS crop. -->
+            <div class="case-figure-row">
+              <img class="case-figure-row-image" src="assets/work-images/nyugo-overview-map.jpg" alt="Map of NYU GO's shuttle routes across Manhattan and Brooklyn" />
+              <div class="case-stat-list">
+                <div class="case-stat">
+                  <p class="case-stat-number">2</p>
+                  <p class="case-stat-label">Boroughs</p>
+                </div>
+                <div class="case-stat">
+                  <p class="case-stat-number">&gt; 3,000</p>
+                  <p class="case-stat-label">Daily Shuttle Riders</p>
+                </div>
+                <div class="case-stat">
+                  <p class="case-stat-number">7</p>
+                  <p class="case-stat-label">Bus Routes</p>
+                </div>
+                <div class="case-stat">
+                  <p class="case-stat-number">1</p>
+                  <p class="case-stat-label">Ferry Route</p>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="case-title case-title--continued">...but a lot of them feel frustrated using the shuttle tracking app, Passio GO</h3>
+            <p class="case-description">The current shuttle tracking app can barely meets students' needs, as it fails 2 simple questions fast: <strong>How far away is my shuttle?</strong> and <strong>When will it leave?</strong></p>
+
+            <!-- Figma's own "overview-problems" group, exported as one flat
+                 image (phone screenshot + the 3 quote bubbles pointing at
+                 it) rather than rebuilt from separate pieces — same reasons
+                 as "overview-map" above. -->
+            <img class="case-figure-full" src="assets/work-images/nyugo-overview-problems.jpg" alt="Screenshot of the Passio GO app, with student quotes: &quot;The UI is very confusing to me...&quot;, &quot;I deleted it after using it for a month.&quot;, and &quot;There's so much irrelevant info.&quot;" />
+          </section>
+
+          <section class="case-section" id="design-goal">
+            <p class="case-subtitle">Design Goal</p>
+            <h2 class="case-title">Design a shuttle app that streamlines information and helps students spot what they need <strong>under 20 seconds</strong></h2>
+          </section>
+
+          <!-- Each flow: a real screen recording (your own files, from the
+               Desktop) beside its label/title/description — no phone bezel
+               added in CSS, since the recordings already show the device
+               frame themselves. -->
+          <section class="case-section" id="key-flows">
+            <p class="case-subtitle">Key Flows</p>
+
+            <div class="case-flow">
+              <video class="case-flow-video" src="assets/work-videos/nyugo-flow-1.mp4" muted loop autoplay playsinline></video>
+              <div class="case-flow-text">
+                <p class="case-flow-label">Flow 1</p>
+                <p class="case-flow-title">Less noise, just your routes</p>
+                <p class="case-description">Pick where you're going, and NYU GO shows only the routes that stop at both ends. Open a card to see the timetable and where the shuttle is right now. Remove the routes you don't ride, like the weekend-only W.</p>
+              </div>
+            </div>
+
+            <div class="case-flow">
+              <video class="case-flow-video" src="assets/work-videos/nyugo-flow-2.mp4" muted loop autoplay playsinline></video>
+              <div class="case-flow-text">
+                <p class="case-flow-label">Flow 2</p>
+                <p class="case-flow-title">Saved trips for repeated commutes</p>
+                <p class="case-description">Save the trips you take every day and switch between them with one tap. Heading back? Swap "From" and "To", and the countdowns update instantly.</p>
+              </div>
+            </div>
+
+            <div class="case-flow">
+              <video class="case-flow-video" src="assets/work-videos/nyugo-flow-3.mp4" muted loop autoplay playsinline></video>
+              <div class="case-flow-text">
+                <p class="case-flow-label">Flow 3</p>
+                <p class="case-flow-title">See where the shuttle bus is on the map</p>
+                <p class="case-description">The map shows where each shuttle is right now. Tap a shuttle to see its next stop and how crowded it is, or tap a stop to see every route that serves it and when the next one leaves.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- One "Research & Design Process" subtitle covers the intro
+               beat (who/how many interviewed) plus 3 insight beats, each
+               with its own Problem/Solution image pair — same "exported
+               straight from Figma" images as Overview's, not rebuilt. -->
+          <section class="case-section" id="research-design-process">
+            <p class="case-subtitle">Research &amp; Design Process</p>
+            <h2 class="case-title">Interviewed 8 NYU students across 2 campuses</h2>
+
+            <div class="case-research-photos">
+              <img class="case-research-photo case-research-photo--1" src="assets/work-images/nyugo-research-photo-1.jpg" alt="Interviewing an NYU student about the shuttle" />
+              <img class="case-research-photo case-research-photo--2" src="assets/work-images/nyugo-research-photo-2.jpg" alt="Interviewing an NYU student about the shuttle" />
+              <img class="case-research-photo case-research-photo--3" src="assets/work-images/nyugo-research-photo-3.jpg" alt="Interviewing an NYU student about the shuttle" />
+            </div>
+            <p class="case-description">Who I talked to: NYU students who ride the shuttle 4–6 times a week, mostly on 1–2 regular routes, and have all used Passio GO.</p>
+
+            <h3 class="case-title case-insight-title">Insight 1: Students don't use a shuttle app like Google Maps</h3>
+            <p class="case-description">Unlike navigation apps, a shuttle app isn't used to discover new places. Students open it to answer one question: when is my shuttle coming?</p>
+            <div class="case-problem-solution">
+              <div class="case-ps-col">
+                <img class="case-ps-image" src="assets/work-images/nyugo-insight1-problem.jpg" alt="The map-first home screen, with tiny shuttle markers" />
+                <p class="case-ps-label">Problem</p>
+                <p class="case-ps-title">The map-first home screen hides the answer</p>
+                <p class="case-description">The map only shows where shuttles are, and tiny markers make buses and stops hard to tap. Students have to zoom, tap and guess before learning anything useful.</p>
+              </div>
+              <div class="case-ps-col">
+                <img class="case-ps-image" src="assets/work-images/nyugo-insight1-solution.jpg" alt="NYU GO's Track screen, open by default" />
+                <p class="case-ps-label">Solution</p>
+                <p class="case-ps-title">Make tracking the home screen</p>
+                <p class="case-description">Track opens first, with a countdown and a live location bar for each route. The answer is visible without touching the map.</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-insight-title">Insight 2: Students care about one trip, not the whole system</h3>
+            <div class="case-problem-solution">
+              <div class="case-ps-col">
+                <img class="case-ps-image" src="assets/work-images/nyugo-insight2-problem.jpg" alt="Passio GO's full route timetable, a wall of numbers" />
+                <p class="case-ps-label">Problem</p>
+                <p class="case-ps-title">The timetable is buried and has a wall of numbers</p>
+                <p class="case-description">Students go through several tabs to reach the timetable, only to find a wall of times for every stop and route, most of them irrelevant to their commute.</p>
+              </div>
+              <div class="case-ps-col">
+                <img class="case-ps-image" src="assets/work-images/nyugo-insight2-solution.jpg" alt="NYU GO's Route A screen, showing only relevant departures" />
+                <p class="case-ps-label">Solution</p>
+                <p class="case-ps-title">Show only relevant information</p>
+                <p class="case-description">Students choose their stops and routes once. From then on, the app shows only the departures that matter to them.</p>
+              </div>
+            </div>
+
+            <h3 class="case-title case-insight-title">Insight 3: Students don't want to do the math themselves.</h3>
+            <p class="case-description">To understand a delay, they have to switch between the message page, the map and the timetable, then work out what it means for their trip.</p>
+            <div class="case-problem-solution">
+              <div class="case-ps-col">
+                <img class="case-ps-image" src="assets/work-images/nyugo-insight3-problem.jpg" alt="Passio GO's alert messages, a separate stream of text" />
+                <p class="case-ps-label">Problem</p>
+                <p class="case-ps-title">Delays and cancellations live outside the timetable</p>
+                <p class="case-description">Alerts appear as a separate stream of long text messages, and the timetable never reflects them.</p>
+              </div>
+              <div class="case-ps-col">
+                <img class="case-ps-image" src="assets/work-images/nyugo-insight3-solution.jpg" alt="NYU GO's route card, showing the alert status inline" />
+                <p class="case-ps-label">Solution</p>
+                <p class="case-ps-title">Show alert messages right above the route cards</p>
+                <p class="case-description">We can't make the data more accurate, but we can make each route card show its status. No switching between map, alerts and timetable.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Each beat: a title/description, then a Before/After toggle
+               switching which one of 2 images (each exported straight from
+               Figma, annotations baked in) is shown — see mountBeforeAfter
+               (nyugo.js). -->
+          <section class="case-section" id="engineering-iterations">
+            <p class="case-subtitle">Engineering &amp; Iterations</p>
+            <h2 class="case-title">Opportunity: GPS as a second source of truth</h2>
+            <p class="case-description">The engineer found that Passio GO's GPS data, used only to place shuttles on the map, could do more. We used it to calculate how far each shuttle is from your departure stop.</p>
+
+            <div class="case-before-after">
+              <div class="case-before-after-toggle">
+                <span class="case-before-after-slider"></span>
+                <button type="button" class="case-before-after-btn" data-state="before">Before</button>
+                <button type="button" class="case-before-after-btn active" data-state="after">After</button>
+              </div>
+              <img class="case-before-after-image" data-state="before" src="assets/work-images/nyugo-opportunity-before.jpg" alt="Route card before: a plain scheduled time" />
+              <img class="case-before-after-image active" data-state="after" src="assets/work-images/nyugo-opportunity-after.jpg" alt="Route card after: a live GPS-based countdown, annotated" />
+            </div>
+
+            <h3 class="case-title case-insight-title">Constraint: alerts don't follow a format</h3>
+            <p class="case-description">Alerts are free text written for people, so parsing them into reliable data (which route, which trip, how late) can be very tricky. So instead of trying to label trips, we decided to bring the latest messages to the Track page.</p>
+
+            <!-- The raw alert feed this constraint is about — exported
+                 straight from Figma, same as every other image here. -->
+            <img class="case-figure-full" src="assets/work-images/nyugo-constraint-messages.jpg" alt="Passio GO's message feed, a long list of free-text route alerts" />
+
+            <div class="case-before-after">
+              <div class="case-before-after-toggle">
+                <span class="case-before-after-slider"></span>
+                <button type="button" class="case-before-after-btn" data-state="before">Before</button>
+                <button type="button" class="case-before-after-btn active" data-state="after">After</button>
+              </div>
+              <img class="case-before-after-image" data-state="before" src="assets/work-images/nyugo-constraint-before.jpg" alt="Alerts before: a separate message feed" />
+              <img class="case-before-after-image active" data-state="after" src="assets/work-images/nyugo-constraint-after.jpg" alt="Alerts after: shown right above the route cards" />
+            </div>
+          </section>
+
+          <section class="case-section" id="reflection">
+            <p class="case-subtitle">Reflection</p>
+            <h2 class="case-title">What I learned</h2>
+
+            <div class="case-reflection-items">
+              <div class="case-reflection-item">
+                <h3 class="case-reflection-title">Design around existing habits</h3>
+                <p class="case-description">There are already hundreds of transit apps. My goal wasn't to reinvent them, but to build on conventions students already know and fit the product into how they already commute.</p>
+              </div>
+
+              <div class="case-reflection-item">
+                <h3 class="case-reflection-title">Designing within constraints isn't settling for less</h3>
+                <p class="case-description">This was my first time shipping with an engineer. As we ran into technical constraints, I learned to treat each one as a design problem: what's the best experience we can build with the data we actually have?</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <!-- Identical markup to the other pages'. -->
+  <footer class="site-footer">
+    <div class="footer-connect">
+      <h2 class="footer-connect-title">let's connect :)</h2>
+      <p class="footer-connect-sub">meet me in NYC for coffee, cocktails, and art events!</p>
+    </div>
+
+    <div class="footer-social">
+      <a href="https://www.linkedin.com/in/chanelfeng/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="footer-social-icon footer-social-icon--linkedin"></span></a>
+      <a href="https://www.instagram.com/chanel_feng0102/" target="_blank" rel="noopener" aria-label="Instagram"><span class="footer-social-icon footer-social-icon--instagram"></span></a>
+      <a href="https://github.com/chanel1130" target="_blank" rel="noopener" aria-label="GitHub"><span class="footer-social-icon footer-social-icon--github"></span></a>
+      <a href="mailto:chanelfeng12@gmail.com" aria-label="Email"><span class="footer-social-icon footer-social-icon--email"></span></a>
+    </div>
+
+    <!-- Same photo-on-a-spring as every other page's footer. -->
+    <div class="footer-spring" id="footerSpring">
+      <svg class="footer-spring-lines" id="footerSpringLines"></svg>
+      <img class="footer-spring-photo" id="footerSpringPhoto" src="assets/signature-2.png" alt="" draggable="false" />
+    </div>
+
+    <div class="footer-mini">
+      <p class="footer-mini-mark">(c.f)</p>
+      <p class="footer-mini-bio">Studying at Pratt Institute<br />Based in NYC</p>
+      <p class="footer-mini-copyright">© 2026  Chanel Feng</p>
+    </div>
+  </footer>
+
+  <!-- Debug panel toggle: also press "d" -->
+  <button id="debugToggle" class="debug-toggle" aria-label="Toggle animation debug panel" title="Animation debug panel (d)">⚙</button>
+  <div id="debugPanel" class="debug-panel" hidden></div>
+
+  <script src="config.js?v=62"></script>
+  <script src="footer-spring.js?v=1"></script>
+  <script src="header-scroll.js?v=1"></script>
+  <script src="nyugo.js?v=7"></script>
+  <script src="bake-config.js?v=1"></script>
+  <script src="debug-panel.js?v=44"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Chanel Feng</title>
+
+  <!-- Figma uses "Instrument Sans" throughout -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@100;200;300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css?v=108" />
+  <link rel="stylesheet" href="debug-panel.css?v=5" />
+</head>
+<body class="about-page">
+
+  <!-- ===== HEADER ===== -->
+  <!-- Identical markup to index.html's / playground.html's — same site-wide header everywhere. -->
+  <header class="site-header">
+    <a class="logo" href="index.html"><span class="logo-mark">(c.f)</span> chanel feng</a>
+
+    <nav class="main-nav">
+      <a href="index.html#work">work</a>
+      <a href="playground.html">playground</a>
+      <a href="about.html" class="active">about</a>
+    </nav>
+
+    <!-- No destination (per feedback) — just the resume button/icon,
+         visually present but not an actual link. -->
+    <span class="resume-link">
+      resume
+      <img src="assets/icon-resume-arrow.svg" alt="" class="resume-link-icon" width="10" height="10" />
+    </span>
+  </header>
+
+  <!-- ===== ABOUT ===== -->
+  <!-- Everything here EXCEPT .about-gallery is bounded to 540px, per
+       feedback — see .about-content (style.css). Rendered from
+       CONFIG.about (config.js) by renderAboutPage() (about.js): the photo
+       is the only thing hardcoded below, since it's not data-driven. -->
+  <main class="about-content" id="aboutContent">
+    <!-- Theme-color dot before the heading, per Figma's "about-3" frame.
+         Heading copy and the photo-beside-paragraph layout (no "Say hi on..."
+         line — removed, not in about-3) match that frame exactly. -->
+    <div class="about-heading-row">
+      <span class="about-heading-dot"></span>
+      <!-- Parens stay put; only the inside types in, same rhythm as the
+           landing page's own intro typewriter — see runAboutHeadingTypewriter
+           (about.js). Starts as "…", same as that sequence's first beat. -->
+      <h1 class="about-heading">(<span id="aboutHeadingTyped">…</span>)</h1>
+    </div>
+
+    <!-- Photo + paragraph sit side by side, bottom-aligned — see
+         .about-intro-row (style.css). -->
+    <div class="about-intro-row">
+      <div class="about-intro" id="aboutIntro"></div>
+      <img
+        class="about-photo"
+        src="assets/signature-2.png"
+        alt=""
+        data-caption="Hosting a design panel at NYU Shanghai, 2026"
+      />
+    </div>
+
+    <section class="about-section about-section--experience">
+      <h2 class="about-label">Experience</h2>
+      <div class="about-list" id="aboutExperience"></div>
+    </section>
+
+    <section class="about-section about-section--education">
+      <h2 class="about-label">Education</h2>
+      <div class="about-list" id="aboutEducation"></div>
+    </section>
+
+    <section class="about-section about-section--artists">
+      <h2 class="about-label">My favorite artists/designers</h2>
+      <div class="about-artists" id="aboutArtists"></div>
+    </section>
+
+    <section class="about-section about-section--outside">
+      <h2 class="about-label">Outside of work</h2>
+    </section>
+  </main>
+
+  <!-- Breaks out of the 540px column on purpose — see .about-gallery. -->
+  <div class="about-gallery" id="aboutGallery"></div>
+
+  <!-- Follows the cursor while hovering a gallery photo — see
+       mountAboutGalleryHover() (about.js). -->
+  <div class="about-gallery-tooltip" id="aboutGalleryTooltip" hidden></div>
+
+  <!-- ===== FOOTER ===== -->
+  <!-- Identical markup to index.html's / playground.html's. -->
+  <footer class="site-footer">
+    <div class="footer-connect">
+      <h2 class="footer-connect-title">let's connect :)</h2>
+      <p class="footer-connect-sub">meet me in NYC for coffee, cocktails, and art events!</p>
+    </div>
+
+    <div class="footer-social">
+      <a href="https://www.linkedin.com/in/chanelfeng/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="footer-social-icon footer-social-icon--linkedin"></span></a>
+      <a href="https://www.instagram.com/chanel_feng0102/" target="_blank" rel="noopener" aria-label="Instagram"><span class="footer-social-icon footer-social-icon--instagram"></span></a>
+      <a href="https://github.com/chanel1130" target="_blank" rel="noopener" aria-label="GitHub"><span class="footer-social-icon footer-social-icon--github"></span></a>
+      <a href="mailto:chanelfeng12@gmail.com" aria-label="Email"><span class="footer-social-icon footer-social-icon--email"></span></a>
+    </div>
+
+    <!-- Same photo-on-a-spring as index.html's / playground.html's footer. -->
+    <div class="footer-spring" id="footerSpring">
+      <svg class="footer-spring-lines" id="footerSpringLines"></svg>
+      <img class="footer-spring-photo" id="footerSpringPhoto" src="assets/signature-2.png" alt="" draggable="false" />
+    </div>
+
+    <div class="footer-mini">
+      <p class="footer-mini-mark">(c.f)</p>
+      <p class="footer-mini-bio">Studying at Pratt Institute<br />Based in NYC</p>
+      <p class="footer-mini-copyright">© 2026  Chanel Feng</p>
+    </div>
+  </footer>
+
+  <!-- Debug panel toggle: also press "d" -->
+  <button id="debugToggle" class="debug-toggle" aria-label="Toggle animation debug panel" title="Animation debug panel (d)">⚙</button>
+  <div id="debugPanel" class="debug-panel" hidden></div>
+
+  <script src="config.js?v=62"></script>
+  <script src="footer-spring.js?v=1"></script>
+  <script src="header-scroll.js?v=1"></script>
+  <script src="about.js?v=14"></script>
+  <script src="bake-config.js?v=1"></script>
+  <script src="debug-panel.js?v=44"></script>
+</body>
+</html>

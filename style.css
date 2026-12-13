@@ -1,0 +1,3125 @@
+/* ===== RESET / BASE =====
+   Keeping this minimal on purpose — lots of white space is part of the look. */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Same reasoning as body's own overflow-x:hidden below, but on <html> too —
+   a horizontal scrollbar is driven by the ROOT element's overflow, not
+   body's, in some browsers, so body alone didn't fully block it (still
+   scrollable by a few px). Setting it on both is what actually closes it
+   off completely. */
+html {
+  overflow-x: hidden;
+  scroll-behavior: smooth; /* clicking a nav link (e.g. .case-nav) eases to its section instead of snapping */
+}
+
+body {
+  /* Figma file uses "Instrument Sans" everywhere, loaded via Google Fonts in index.html */
+  font-family: 'Instrument Sans', Arial, sans-serif;
+  color: #000;
+  background: #fff;
+  /* The hero section itself is viewport-height (see .hero) — the page as a
+     whole scrolls now that Featured Work + the footer sit below it. */
+
+  /* The code sketch's canvas is deliberately much wider than the viewport
+     (CODE_SKETCH_DRAG_MARGIN, code-sketch.js — so a dragged ball never
+     hits an invisible wall) and .hero/.hero-center-v2 deliberately don't
+     clip it, so a visitor can actually see/reach the ball out there. That
+     combination was also making the whole PAGE horizontally scrollable,
+     which nothing about dragging a ball should do. This clips it at the
+     true page edge without touching any of those other overflow:visible
+     rules — the ball still isn't clipped within the viewport, just no
+     longer grows an actual scrollbar past it. */
+  overflow-x: hidden;
+  width: 100%;
+
+  /* Browsers default to subpixel anti-aliasing, which renders noticeably
+     thicker than Figma's own (grayscale) text rendering — same font, same
+     weight, but heavier-looking strokes. This forces grayscale AA to match
+     how it looks in Figma. (Only affects rendering, not actual weight.) */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* position:sticky sticks relative to the nearest ancestor with non-visible
+   overflow — normally that's the viewport itself, but body's own
+   overflow-x:hidden above makes BODY that ancestor instead, and body never
+   scrolls internally (it's sized to fit its content, not the viewport), so
+   anything sticky inside it was just scrolling away with the page instead
+   of sticking. Only this page has a sticky sidebar (.case-sidebar) so far,
+   and it has no draggable-beyond-the-viewport element like index.html's
+   code-sketch ball to guard against — html's own overflow-x:hidden already
+   covers the horizontal-scrollbar case, so it's safe to give body back its
+   default (visible) here. */
+body.case-study-page {
+  overflow-x: visible;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ===== HEADER =====
+   Logo | nav | resume, space-between in a row — same 1280px content width
+   as the hero and Featured Work (see their own comments), per feedback
+   that all three should follow Figma's 1280px frame consistently. Figma's
+   own nav isn't actually centered to that 1280px box (space-between just
+   happens to land it close) — this matches that, rather than the old
+   trick of centering nav to the full viewport via a 3-column grid. */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100; /* above everything else that's fixed (bracket controls, footer-mini) */
+  /* No background, per feedback — page content shows through as it scrolls underneath. */
+  /* Now that the resume link is gone, there's no third item left to
+     balance the nav toward center via justify-content: space-between —
+     a 3-column grid (logo | nav | empty) keeps the nav visually centered
+     under the header's own width instead of pinned to the right edge. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 0;
+  font-size: 16px;
+  /* Slide up out of view on scroll-down, back down on scroll-up — see
+     syncHeaderScrollVisibility (header-scroll.js). transform, not
+     display/visibility, so this can animate smoothly. */
+  transition: transform 300ms ease;
+}
+
+.site-header.is-header-hidden {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
+
+@media (max-width: 1280px) {
+  .site-header {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* "(c.f)" mark is the theme color, rest of the logo is black */
+.logo-mark {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+.main-nav {
+  display: flex;
+  gap: 60px;
+  justify-self: center;
+}
+
+.main-nav a:hover {
+  opacity: 0.6;
+}
+
+/* The current page's own nav link — set via class="active" directly in
+   each page's markup (index.html/playground.html/about.html), since each
+   is its own static HTML file rather than one template. */
+.main-nav a.active {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* A plain <span>, not a link (per feedback — no destination to send
+   anyone to) — sits in the grid's 3rd column, mirroring the logo's 1fr
+   column on the left so the nav (2nd column) stays centered. */
+.resume-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: end;
+}
+
+/* External-link style arrow: smaller than the text, and sitting at the
+   TOP of the line (not vertically centered with "resume") — the usual
+   superscript-arrow treatment for an outbound link, kept even though this
+   one no longer goes anywhere, since it's still styled to read as that
+   same kind of button. align-self overrides .resume-link's own
+   align-items:center just for this one flex item. */
+.resume-link-icon {
+  width: 10px;
+  height: 10px;
+  align-self: flex-start;
+}
+
+/* ===== HERO ===== */
+.hero {
+  /* Header is position:fixed (out of normal flow), so this needs its own
+     top offset to clear it instead of relying on the header pushing
+     content down. --header-height is measured from the real header in
+     script.js (syncHeaderHeightVar) rather than guessed here, so this
+     always matches exactly — a hardcoded px here previously went stale
+     the moment the header's real height differed, and the shorthand
+     `margin: 0 auto` below was also silently wiping out a margin-top set
+     above it (longhand must come AFTER the shorthand, not before). */
+  margin: 0 auto; /* horizontal centering */
+  margin-top: var(--header-height, 84px); /* clears the fixed header */
+  height: calc(100vh - var(--header-height, 84px));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* Same 1280px content-width mechanism as the header and Featured Work
+     (max-width + auto margins), per feedback that all three should match —
+     not fixed side padding, which doesn't actually cap out at 1280px. */
+  max-width: 1280px;
+  padding: 0 0 56px;
+  /* Deliberately NOT overflow:hidden — .hero itself is only 1280px wide
+     and centered, so clipping here would cut the code-sketch ball off
+     well before the actual edge of the screen. Per feedback its draggable
+     area should reach the full screen, not just this column, so nothing
+     in the hero bounds it horizontally; only .allow-code-sketch-overflow
+     (below) and the lack of any clip above it make that possible. */
+}
+
+@media (max-width: 1280px) {
+  .hero {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Center area: just the bracket now — the dots/play controls moved to a
+   fixed position (below) so they never get pushed off-screen by tall
+   content, and the bracket gets the freed-up vertical space on every
+   chapter, not just the code one. */
+.hero-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Version 2's hero center (CONFIG.site.version) — mountV2CodeSketch() in
+   script.js builds and appends this directly into .hero-center; it's just
+   a plain wrapper around the same .code-sketch-outer structure the v1 code
+   chapter uses, so none of that CSS needs duplicating here. overflow is
+   permanently visible, not toggled like .allow-code-sketch-overflow — v2's
+   sketch is always on screen, with no resize animation to clip during, so
+   there's no "only while this beat is active" window to turn it on for. */
+.hero-center-v2 {
+  overflow: visible;
+}
+
+/* ===== BRACKET COMPONENT =====
+   "(" and ")" never change size — only the content between them does.
+   align-items: center on the row keeps everything vertically centered
+   even when the content gets tall (an image) or wide (a sentence). */
+.bracket {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cfg-bracket-gap, 16px); /* breathing room between "(" / content / ")" */
+  font-family: 'Instrument Sans', Arial, sans-serif;
+  font-weight: 500; /* Instrument Sans Medium, per Figma */
+  font-size: 48px;
+  letter-spacing: -0.06em;
+  color: #000;
+}
+
+.bracket-char {
+  flex-shrink: 0;
+}
+
+/* This is the piece whose WIDTH we animate in script.js. overflow:hidden
+   clips the content while it's resizing so it doesn't spill past the parens. */
+.bracket-content-wrap {
+  /* clip horizontally only (that's the resize animation); height is NOT
+     fixed — it sizes to whatever the current beat's content needs. A
+     fixed height here was silently clipping any beat taller than it
+     (this is what was capping the code sketch no matter how big
+     CONFIG.codeSingle.size was set). */
+  overflow-x: hidden;
+  overflow-y: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Without this, a flex item whose content WRAPS (the story chapter's
+     text) gets silently shrunk way below the width we set in JS, even
+     with plenty of room in the row — a flex-basis/transition quirk.
+     flex-shrink:0 makes the JS-set width always win. */
+  flex-shrink: 0;
+  transition: width var(--cfg-resize-duration, 400ms) var(--cfg-resize-easing, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+/* While the code-sketch beat is active (toggled in mountCodeSketch/
+   destroyActiveCodeSketch in script.js): let the ball be dragged out past
+   the crop box without clipping against this wrap's edge, same reasoning
+   as .code-sketch's own missing overflow:hidden above. Every OTHER beat
+   keeps the normal overflow-x:hidden clip for its resize animation. */
+.bracket-content-wrap.allow-code-sketch-overflow {
+  overflow: visible;
+}
+
+/* Same idea, for the signature reveal's stack-insert step (toggled in
+   runStackInsert/script.js): the stack is inserted at its real, final
+   size immediately (FLIP) while the wrap's width is still catching up
+   to it over bracketFollowDuration — without this, the clip would cut
+   into the stack/"f." for that whole catch-up window. Removed again
+   once the wrap's resize finishes. */
+.bracket-content-wrap.allow-signature-grow-overflow {
+  overflow: visible;
+}
+
+/* Same idea, for the design chapter's drawn frame (toggled in
+   mountDesignFrame/script.js): the cursor's name tag trails to the right
+   of the arrow tip, which sits exactly on the box's own right edge once
+   the drag finishes — without this it'd get clipped there. Removed again
+   by destroyActiveDesignFrame once the beat ends. */
+.bracket-content-wrap.allow-design-frame-overflow {
+  overflow: visible;
+}
+
+/* The actual swappable content. Opacity is what fades in/out between beats;
+   the wrap above handles the resize. */
+.bracket-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity var(--cfg-fade-duration, 150ms) ease;
+}
+
+.bracket-content.is-hidden {
+  opacity: 0;
+}
+
+/* "c" and "f." start black (typed like any other letter) and turn the
+   theme color once the signature reveal highlights them. */
+.signature-letter {
+  color: #000;
+  transition: color 400ms ease;
+}
+
+.signature-letter.is-colored {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* Centered flex row from the start (not just after restructuring) — if
+   plain typed text used normal inline/baseline flow and only switched to
+   flex-centering once split into "c" / image / "f." spans, the glyphs would
+   visibly hop a pixel or two the moment that switch happened (baseline
+   alignment and flex centering don't land in quite the same spot). Starting
+   here avoids that alignment change entirely, so there's nothing to jump. */
+.bracket-text {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ===== bracket content: typewriter text ===== */
+.bracket-text .typing-cursor {
+  display: inline-block;
+  width: 2px;
+  margin-left: 2px;
+  background: currentColor;
+  animation: blink 0.8s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ===== bracket content: the story chapter's typed lines =====
+   Each story is pre-broken into fixed lines matching Figma exactly (see
+   STORY_LINES in script.js) — not CSS auto-wrap, so .story-line is just a
+   plain centered block per line; nothing here needs to wrap on its own. */
+.bracket-text.is-story {
+  display: inline-block;
+  text-align: center;
+}
+
+.story-line {
+  white-space: nowrap;
+}
+
+/* Specific phrases called out in each micro-story (see STORY_HIGHLIGHTS,
+   script.js), colored to match everything else using the theme color. */
+.story-highlight {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* The "hey, I'm " and "hanel" chunks of the signature reveal: they turn
+   gray, then disappear as "c" and "f." settle next to the image. Per
+   feedback, that disappearance should be direct — not a slow fade synced
+   to the (much longer) bracket collapse — but a truly INSTANT opacity
+   snap (no transition at all) reads as a visual glitch/pop rather than a
+   clean disappearance. A short, fixed, fast transition is the middle
+   ground: quick enough to read as "disappearing", not a graceful fade,
+   but long enough (1-2 frames) that it isn't a jarring instant cut. It's
+   intentionally NOT tied to --cfg-sig-collapse-duration — that governs
+   the (much slower) width collapse, a separate motion. */
+.sig-fade {
+  display: inline-block;
+  white-space: pre;
+  overflow: hidden;
+  max-width: 240px;
+  /* no vertical-align override here either — see .signature-letter above */
+  color: #000;
+  opacity: 1;
+  transition: color 300ms ease,
+    opacity 90ms ease-out,
+    max-width var(--cfg-sig-collapse-duration, 450ms) var(--cfg-sig-collapse-easing, ease);
+}
+
+/* stage 1: de-emphasize (turns gray) — same moment "c"/"f." turn blue */
+.sig-fade.is-fading {
+  color: #b0b0b0;
+}
+
+/* stage 2 (later): actually fades and collapses away */
+.sig-fade.is-collapsed {
+  opacity: 0;
+  max-width: 0;
+}
+
+/* ===== bracket content: the signature-reveal photo stack =====
+   Same-size photos in the same spot, cross-fading one to the next.
+   Positioned absolutely within a relative box so they can overlap, with
+   margin so they don't crowd neighboring text. */
+.image-stack {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle; /* otherwise baseline alignment sinks small text to its bottom edge */
+  height: var(--cfg-sig-size, 20vh);
+  aspect-ratio: 4 / 5;
+  margin: 0 var(--cfg-sig-letter-gap, 20px);
+}
+
+.stacked-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: translate(var(--tx, 0), var(--ty, 0)) scale(0.96);
+  transition: opacity var(--cfg-sig-reveal-duration, 800ms) ease,
+    transform var(--cfg-sig-reveal-duration, 800ms) ease;
+}
+
+.stacked-photo.is-visible {
+  opacity: 1;
+  transform: translate(var(--tx, 0), var(--ty, 0)) scale(1);
+}
+
+/* ===== bracket content: the design chapter's Figma-style frame draw =====
+   A fixed-size box (sized/positioned, never animated itself) holds the
+   rectangle that actually grows, plus the cursor+tag that rides along with
+   it. See mountDesignFrame in script.js for the drag/reveal sequence —
+   every duration/easing there is config-driven, so the width/height/opacity
+   transitions are all set inline from JS, not fixed values a CSS rule could
+   hold; this stylesheet only owns each element's STATE (sizes, colors,
+   starting values), not its transitions. */
+.design-frame-box {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  height: var(--cfg-design-size, 28vh);
+  aspect-ratio: 16 / 9; /* matches design-video.mp4 */
+  margin: 0 var(--cfg-design-gap, 20px);
+}
+
+/* Starts at zero size, anchored to the box's top-left corner, and grows to
+   fill it (width/height, animated from JS) — exactly what a Figma "drag out
+   a frame" gesture looks like. Deliberately NOT overflow:hidden: the video
+   inside is already sized to 100% of this rect's CURRENT (animating) size,
+   so it never exceeds these bounds on its own — staying invisible (opacity
+   0) the whole time this is happening is what actually keeps the frame
+   blank while being dragged, not clipping. Leaving overflow visible instead
+   lets the corner handles (below) straddle the edge, centered exactly ON
+   the corner, the way Figma's own look. */
+.design-frame-rect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: #fff;
+  border: 1px solid #18a0fb; /* Figma's own selection blue, not the site's brand blue */
+  box-sizing: border-box;
+}
+
+.design-frame-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+/* Small white squares outlined in Figma blue, straddling all 4 of the
+   rect's corners. The two on the growing edges (tr/br) are positioned as a
+   % of the RECT's own current size, so they ride along with its
+   width/height transition automatically — no JS needed to keep them
+   synced with the growing corners. */
+.design-frame-handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  border: 1.5px solid #18a0fb;
+  box-sizing: border-box;
+}
+
+.design-frame-handle-tl {
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.design-frame-handle-tr {
+  top: 0;
+  left: 100%;
+  transform: translate(-50%, -50%);
+}
+
+.design-frame-handle-bl {
+  top: 100%;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.design-frame-handle-br {
+  top: 100%;
+  left: 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* The cursor + its name tag, together so the tag rides along with the
+   cursor's movement for free. Positioned at the box's top-left corner and
+   translated toward the bottom-right as the frame is dragged out — overflow
+   stays visible on the BOX (not the rect) so the glyph/tag are never
+   clipped mid-drag. */
+.design-frame-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Idle float, added once the drag finishes (mountDesignFrame) — a separate
+   element from .design-frame-cursor itself because a running CSS animation
+   overrides an element's OWN inline `transform` for as long as it plays;
+   putting the bob here instead means it composes with (rather than
+   fighting) the position mountDesignFrame sets on the parent. */
+.design-frame-cursor-float.is-floating {
+  animation: design-frame-cursor-float var(--cfg-design-float-duration, 1600ms) ease-in-out infinite;
+}
+
+@keyframes design-frame-cursor-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(var(--cfg-design-float-amplitude, 14px)); }
+}
+
+.design-frame-cursor-arrow {
+  display: block;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+}
+
+.design-frame-cursor-tag {
+  position: absolute;
+  top: 24px; /* 2px up from the original 26px, per feedback */
+  left: 18px; /* 4px right from the original 14px, per feedback */
+  white-space: nowrap;
+  background: var(--cfg-theme-color, #ff2e8a); /* matches the cursor arrow's fill */
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  /* .bracket (an ancestor) sets letter-spacing: -0.06em at its OWN 48px
+     font-size — that resolves to -2.88px, and because letter-spacing
+     inherits as an already-resolved px value (not re-read as -0.06em at
+     THIS element's much smaller font-size), every descendant inherits that
+     same -2.88px regardless of its own size, overlapping the letters here.
+     Reset it. */
+  letter-spacing: normal;
+  padding: 8px 18px;
+  border-radius: 999px;
+}
+
+/* ===== bracket content: the live code sketch =====
+   The wrap's height tracks the same --cfg-code-size the old static image
+   used; its width follows via aspect-ratio — matching CODE_SKETCH_CROP in
+   code-sketch.js (the tight window around the sim, not the whole empty
+   canvas), so the bracket measures a correct width immediately. wrap
+   clips (overflow:hidden) the oversized, scaled canvas holder down to
+   just that window — see mountCodeSketch() in script.js. */
+.code-sketch {
+  position: relative;
+  height: var(--cfg-code-size, 45vh);
+  aspect-ratio: 20 / 23; /* CODE_SKETCH_CROP's 400x460 */
+  /* No overflow:hidden here on purpose — per feedback, dragging the ball
+     should be able to leave this small crop box without visibly clipping
+     against its edge. script.js toggles `allow-code-sketch-overflow` on
+     the bracket wrap (below) to open up the rest of the hero the same
+     way; nothing else bounds this box, so the draggable area ends up
+     being the whole hero section instead of just this tight window. */
+  opacity: 0;
+  transform: scale(var(--cfg-code-start-scale, 0.85));
+  transition: opacity var(--cfg-code-duration, 500ms) ease, transform var(--cfg-code-duration, 500ms) ease;
+}
+
+.code-sketch.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.code-sketch-canvas-holder {
+  position: absolute;
+  /* top/left are set in JS (mountCodeSketch) to shift the crop into view */
+  transform-origin: top left;
+  /* The canvas is much bigger than the visible crop window (drag margin —
+     see CODE_SKETCH_DRAG_MARGIN, code-sketch.js), so it sprawls invisibly
+     well past this box's own edges. Without this, that invisible area would
+     sit on top of (and swallow clicks on) whatever page content it happens
+     to cover. Dragging doesn't need the canvas to be clickable — code-
+     sketch.js listens on window instead, so this is safe either way. */
+  pointer-events: none;
+}
+
+.code-sketch-canvas-holder canvas {
+  display: block;
+}
+
+/* the two visitor-facing controls — ball count and speed. Styled as thin
+   theme-colored progress-line sliders with a round handle, matching the
+   Figma reference, instead of the browser's default slider chrome. Scaled
+   independently from the sketch itself (~1.3x their original size, per
+   feedback — 1.8x was too big). Fixed to the viewport (not the sketch
+   box) — same reasoning as .bracket-controls: a tall sketch box would
+   otherwise carry these off the bottom of the screen along with it.
+   Raised up from the very bottom edge, per feedback. */
+.code-sketch-controls {
+  position: fixed;
+  /* Aligned with .hero-bottom's own row (same 56px bottom padding .hero
+     uses) and right-edged to the shared 1280px content column — same
+     max-width/centering math as .hero itself (640px = 1280/2), with a
+     24px floor so it still clears the edge on narrow screens — instead of
+     floating centered partway up the screen. Matches the reference. */
+  bottom: 56px;
+  right: max(24px, calc(50% - 640px));
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 10;
+  transition: opacity 200ms ease;
+}
+
+/* Same rule as .bracket-controls (see its comment) — these sliders are
+   fixed to the viewport too, so they need to disappear on scroll as well. */
+.code-sketch-controls.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.code-sketch-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #888;
+  letter-spacing: 0.02em;
+}
+
+.code-sketch-field input[type='range'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 60px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--cfg-theme-color, #82dc1e) var(--fill-percent, 50%), #ddd var(--fill-percent, 50%));
+  outline: none;
+  cursor: pointer;
+}
+
+.code-sketch-field input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cfg-theme-color, #82dc1e);
+  border: none;
+}
+
+.code-sketch-field input[type='range']::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cfg-theme-color, #82dc1e);
+  border: none;
+}
+
+.code-sketch-field input[type='range']::-moz-range-track {
+  background: transparent;
+  height: 4px;
+}
+
+/* The mode dropdown (spring/debug/trail) — a plain, understated pill to
+   match the sliders beside it rather than the browser's default <select>
+   chrome. Unlike .code-sketch-field above, this has no separate text
+   label — the selected option (e.g. "spring") reads as the label. */
+.code-sketch-mode-select {
+  font-family: inherit;
+  font-size: 12px;
+  color: #888;
+  letter-spacing: 0.02em;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  /* The browser's own native dropdown arrow ignores padding for its own
+     position (it just glues itself to the border edge regardless), so
+     there's no way to give IT breathing room from the pill's rounded
+     corner via padding alone. appearance:none drops that native arrow;
+     this draws a plain chevron instead, placed with background-position
+     (not padding) — "right 8px" is what actually holds it off the edge,
+     and padding-right just reserves the text column's own width so the
+     text itself never runs under the arrow. */
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5' fill='none'%3E%3Cpath d='M1 1L4 4L7 1' stroke='%23888' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding: 4px 22px 4px 10px;
+}
+
+/* ===== bracket content: art collage =====
+   One continuous motion (see animateCollage in script.js): the box starts
+   small and grows to full size the instant this beat appears, while the 3
+   images closest to center start easing out right away and the other 4
+   start a little later — no resting pause anywhere in between. */
+.collage {
+  position: relative;
+  /* collage has its OWN distance-to-brackets, independent of the shared
+     .bracket gap — this margin makes up the difference between the two */
+  margin: 0 calc(var(--cfg-collage-bracket-gap, 16px) - var(--cfg-bracket-gap, 16px));
+  transition: width var(--cfg-collage-grow-duration, 2400ms) var(--cfg-collage-grow-easing, cubic-bezier(0.16, 1, 0.3, 1)),
+    height var(--cfg-collage-grow-duration, 2400ms) var(--cfg-collage-grow-easing, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* The wrapper carries position/size/opacity — a plain div, not the video
+   itself, so a resize handle can be overlaid on top of it (children of a
+   <video> don't render; see the live-edit tools in debug-panel.js). */
+.collage-photo-wrap {
+  position: absolute;
+  opacity: 0;
+  /* starts at the collage's center, tiny */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.2);
+  transition: opacity var(--cfg-collage-opacity-duration, 900ms) ease,
+    transform var(--cfg-collage-transform-duration, 2000ms) var(--cfg-collage-grow-easing, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.collage-photo-wrap.is-visible {
+  opacity: 1;
+  transform: var(--final-transform);
+}
+
+.collage-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* ---- live-edit mode: drag to reposition, drag the handle to resize ---- */
+.collage.is-editable .collage-photo-wrap {
+  cursor: move;
+  outline: 1px dashed rgba(3, 64, 162, 0.6);
+  outline-offset: 2px;
+}
+
+.collage-resize-handle {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: #0340a2;
+  border: 1px solid #fff;
+  border-radius: 2px;
+  cursor: nwse-resize;
+}
+
+/* ===== BRACKET CONTROLS: chapter dots + play/pause =====
+   Fixed to the viewport bottom — same spot on every chapter, regardless
+   of how tall that beat's content is, so it's never pushed off-screen. */
+.bracket-controls {
+  position: fixed;
+  bottom: 56px; /* matches .hero's own bottom padding — level with the intro text's row */
+  left: 50%;
+  transform: translateX(-50%); /* stays horizontally centered */
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 10;
+  transition: opacity 200ms ease;
+}
+
+/* Fixed positioning only makes sense while the hero (the bracket sequence
+   itself) is on screen — now that the page scrolls past it into Featured
+   Work/the footer, it would otherwise float over that content forever.
+   Toggled by an IntersectionObserver on .hero in script.js. */
+.bracket-controls.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chapter-dots {
+  display: flex;
+  gap: 10px;
+}
+
+/* Each dot fills clockwise as its chapter plays, via the --progress
+   custom property animated in script.js (0 to 1). */
+.chapter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: conic-gradient(#000 calc(var(--progress, 0) * 360deg), #ddd 0deg);
+  cursor: pointer;
+  padding: 0;
+  border: none;
+}
+
+.chapter-dot.is-upcoming {
+  background: #ddd;
+}
+
+.play-toggle {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.7;
+}
+
+.play-toggle:hover {
+  opacity: 1;
+}
+
+/* Both icons are drawn in CSS so they match in weight/color exactly —
+   two bars for pause, a filled triangle for play, same black fill. */
+.icon-pause {
+  display: none;
+  gap: 3px;
+}
+
+.icon-pause span {
+  width: 3px;
+  height: 14px;
+  background: #000;
+}
+
+.icon-play {
+  display: none;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent #000;
+}
+
+.play-toggle.is-playing .icon-pause {
+  display: flex;
+}
+
+.play-toggle:not(.is-playing) .icon-play {
+  display: block;
+}
+
+/* Bottom-left name + intro line */
+.hero-bottom {
+  max-width: 372px; /* matches the Figma text frame width */
+}
+
+.hero-name {
+  /* inline-block, not the default block, so this <h1>'s box hugs the
+     actual text ("chanel f.") instead of stretching to .hero-bottom's
+     full 372px width — it's also a .chapter-trigger, and a hover target
+     that wide meant hovering empty space well past the letters still
+     counted as hovering the name. */
+  display: inline-block;
+  font-size: 48px;
+  font-weight: 600; /* Instrument Sans SemiBold */
+  line-height: normal;
+  letter-spacing: -0.06em; /* Figma's -2.88px tracking on 48px type, expressed relatively */
+  margin-bottom: 8px;
+}
+
+.hero-intro {
+  font-size: 20px;
+  font-weight: 100; /* lighter than Figma's Regular, per feedback */
+  line-height: normal;
+  color: #7c7c7c;
+  letter-spacing: 0; /* per feedback — no tracking, unlike the name */
+}
+
+/* Underlined words double as nav into the bracket chapters later. */
+.underline-word {
+  text-decoration: underline;
+  text-decoration-skip-ink: none; /* keeps the line unbroken under descenders, per Figma */
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.underline-word:hover {
+  opacity: 0.6;
+}
+
+/* Any word (or the name) that can jump the bracket sequence to a chapter.
+   Hovering (not clicking) jumps — turns blue while hovered, default color
+   otherwise, even while that chapter is the one currently playing. */
+.chapter-trigger {
+  cursor: pointer;
+  transition: opacity 200ms ease, color 200ms ease;
+}
+
+.chapter-trigger:hover {
+  opacity: 1; /* overrides .underline-word's dim-on-hover */
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* Version 2 (CONFIG.site.version, applyLandingVersion() in script.js):
+   same title/intro text, but plain — no underline, no hover dim, no
+   pointer cursor hinting it's clickable (there's no bracket sequence to
+   jump to anymore — clicking/hovering these already no-ops in v2, see
+   jumpToChapter in script.js). Higher specificity than .chapter-trigger/
+   .underline-word's own rules above (two classes vs one), so this wins
+   over them without touching those rules — v1 keeps behaving exactly as
+   it always did. */
+body.landing-v2 .underline-word {
+  text-decoration: none;
+}
+
+body.landing-v2 .chapter-trigger {
+  cursor: default;
+}
+
+body.landing-v2 .chapter-trigger:hover {
+  opacity: 1;
+  color: inherit;
+}
+
+/* ...except "chanel f." itself: per feedback, that ONE word still turns
+   the theme color on hover (nothing else — no underline, no jump, no
+   dimming), reusing .chapter-trigger's own `transition` above rather than
+   redeclaring it, so the color eases in/out the same way it always has.
+   Same specificity as body.landing-v2 .chapter-trigger:hover above (both
+   are .hero-name's own class list), so this has to come AFTER it in the
+   stylesheet to win — source order is the only thing breaking the tie. */
+body.landing-v2 .hero-name:hover {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* ===== FEATURED WORK =====
+   Cards are rendered by renderWorkCards() (script.js) from CONFIG.work
+   (config.js) — nothing here is hardcoded per-card. A simple 2-column grid
+   that collapses to 1 column on narrow screens; real pixel widths from
+   Figma are desktop-only, so this uses fluid sizing instead. */
+.featured-work {
+  /* max-width:1280px + auto margins already produces exactly Figma's 80px
+     gutters at a 1440px viewport (1440 - 1280 = 160, 80 each side) — so no
+     separate horizontal padding here, or the content would render narrower
+     than Figma's own 1280px-wide cards/grid (per "width 1280px" feedback). */
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 140px 0 180px; /* generous bottom padding — see .site-footer's own spacing note */
+}
+
+@media (max-width: 1280px) {
+  .featured-work {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Reused by any future section heading — see initScrollTypewriter in
+   script.js. Starts as a non-breaking space (in the HTML) so the layout
+   doesn't jump once the real text types in. */
+.section-heading {
+  font-size: 32px;
+  font-weight: 600; /* Instrument Sans SemiBold, per Figma */
+  color: var(--cfg-theme-color, #ff2e8a);
+  letter-spacing: -0.06em;
+  text-align: center;
+  margin-bottom: 60px; /* exact Figma gap: heading bottom (1080) to first card row top (1140) */
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  /* Column gap narrowed 40px -> 20px so each fluid column computes to the
+     new ~630px thumbnail width (1280 max-width - 20 gap) / 2 = 630px),
+     per "the 2 640px can be too much, maybe 630px" feedback. Row gap
+     unchanged at 30px. */
+  gap: 30px 20px;
+}
+
+/* A card is an <a> once it has a real case study to link to (CONFIG.work's
+   href), a plain div otherwise — reset so the link doesn't look different. */
+.work-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.work-card-image {
+  aspect-ratio: 600 / 337.5; /* ~16:9, Figma's exact ratio */
+  background-color: #f5f5f5;
+  background-size: cover;
+  background-position: center;
+  border-radius: 8px;
+  overflow: hidden; /* clips the video child (which fills 100%/100%) to the rounded corners */
+  opacity: 0.58; /* per Figma — placeholder images are deliberately dimmed */
+}
+
+/* A card with a real video thumbnail isn't a placeholder, so it isn't dimmed. */
+.work-card-image--media {
+  opacity: 1;
+}
+
+.work-card-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.work-card-text {
+  margin-top: 12px; /* exact Figma gap: image bottom to caption block top */
+  display: flex;
+  flex-direction: column;
+  /* No flex `gap` here on purpose — the two gaps below (meta->desc,
+     desc->tags) are independently adjustable, so each child sets its own
+     margin-top instead of one uniform gap covering both. */
+}
+
+/* "{title} / {status}" — e.g. "matchspace / Shipping 2026" */
+.work-card-meta {
+  display: flex;
+  gap: var(--cfg-work-meta-gap, 6px);
+  font-size: 16px;
+  color: #a2a2a2;
+  letter-spacing: -0.06em;
+}
+
+.work-card-desc {
+  margin-top: var(--cfg-work-desc-gap, 16px); /* gap: title line -> description */
+  font-size: 24px;
+  font-weight: 400; /* Regular, per Figma — the "bold" feedback was about the "/* Featured Work */" section heading, not this card title */
+  letter-spacing: -0.06em;
+  color: #000;
+  max-width: 580px;
+}
+
+.work-card-tags {
+  margin-top: var(--cfg-work-tags-gap, 16px); /* gap: description -> tags row */
+  display: flex;
+  gap: 10px;
+}
+
+.work-tag {
+  background: #f5f5f5;
+  color: #7c7c7c;
+  font-size: 10px;
+  letter-spacing: -0.06em;
+  padding: 4px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== FOOTER ===== */
+/* Full viewport height with its content centered — per feedback, scrolling
+   all the way down should show ONLY the footer filling the screen, not a
+   partial view of it alongside the tail end of Featured Work. Featured
+   Work's own generous bottom padding (see .featured-work) provides the
+   "enough spacing" the same feedback asked for before this starts. */
+.site-footer {
+  position: relative; /* anchors .footer-mini, pinned to the bottom of this section (see below) */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 56px 56px 48px;
+  gap: 32px;
+}
+
+.footer-connect-title {
+  font-size: 36px;
+  letter-spacing: -0.06em;
+}
+
+.footer-connect-sub {
+  font-size: 20px;
+  letter-spacing: -0.06em;
+  margin-top: 2px;
+}
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Each icon is a plain gray shape (mask-image, not an <img>) so its color
+   can be swapped to the theme color on hover — a raster/vector <img>'s
+   own fill can't be touched by CSS. background-color is the shape's
+   "ink"; mask-image clips that color to the svg's silhouette. */
+.footer-social-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background-color: #7c7c7c;
+  transition: background-color 200ms ease;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+
+.footer-social-icon--linkedin {
+  mask-image: url('assets/icon-linkedin.svg');
+  -webkit-mask-image: url('assets/icon-linkedin.svg');
+}
+
+.footer-social-icon--instagram {
+  mask-image: url('assets/icon-instagram.svg');
+  -webkit-mask-image: url('assets/icon-instagram.svg');
+}
+
+.footer-social-icon--github {
+  /* Matches the source svg's own aspect ratio (24 × 23.4079), not a
+     plain square like the other three. */
+  height: 23.4079px;
+  mask-image: url('assets/icon-github.svg');
+  -webkit-mask-image: url('assets/icon-github.svg');
+}
+
+.footer-social-icon--email {
+  width: 20px;
+  height: 20px;
+  mask-image: url('assets/icon-email.svg');
+  -webkit-mask-image: url('assets/icon-email.svg');
+}
+
+.footer-social a:hover .footer-social-icon {
+  background-color: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* ===== FOOTER: the "photo on a spring" widget =====
+   See mountFooterSpring() in script.js for the physics — this just lays
+   out the box it draws into. Fixed pixel size (not responsive) since it's
+   a small decorative toy, not content; sized to comfortably fit the photo
+   plus both anchor dots and the strings' resting diagonal without
+   clipping. overflow:visible (unlike the old .footer-sketch) since a drag
+   can swing the photo and its strings right up against this box's own
+   edges — html/body's own overflow-x:hidden is what actually stops that
+   from re-opening the page's horizontal scroll, not a clip here. */
+.footer-spring {
+  position: relative;
+  width: 560px;
+  height: 420px;
+  overflow: visible;
+}
+
+.footer-spring-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* a string can swing past the box's own edge mid-drag */
+  pointer-events: none; /* decorative only — never blocks a click/drag meant for the photo */
+}
+
+/* Both string paths AND the two anchor dots live in here (drawn fresh every
+   frame by mountFooterSpring — see script.js) — same light-gray-line /
+   theme-colored-dot language as the hero's own spring system
+   (BallSpring/Spring, code-sketch.js), so this reads as the same kind of
+   object, just a smaller standalone instance of it. */
+.footer-spring-lines path {
+  fill: none;
+  stroke: #d8d8d8;
+  stroke-width: 1;
+}
+
+.footer-spring-lines circle {
+  fill: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* The photo itself — position/rotation are set every frame from JS
+   (transform: translate + rotate, around its own center), so nothing
+   positional belongs here, only its constant look. */
+.footer-spring-photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 190px;
+  aspect-ratio: 3 / 4; /* signature-5.jpg is 1500x2000 — exactly 3:4 */
+  object-fit: cover;
+  border-radius: var(--cfg-footer-photo-radius, 12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  cursor: grab;
+  touch-action: none; /* lets a touch-drag move the photo instead of scrolling the page */
+  user-select: none;
+}
+
+.footer-spring-photo.is-dragging {
+  cursor: grabbing;
+}
+
+/* Per feedback: not stickied to the viewport (that was a misread of an
+   earlier version) — just centered, at the bottom of the FOOTER section
+   (which is itself the bottom of the page), not vertically centered with
+   the rest of the footer content above. position:absolute against
+   .site-footer (position:relative) does that without following scroll.
+   bottom offset matches the debug-toggle gear's own 20px (debug-panel.css)
+   — per feedback, the copyright line's gap to the true bottom of the page
+   should read the same as the gear icon's. */
+.footer-mini {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.footer-mini-mark {
+  font-size: 20px;
+  color: var(--cfg-theme-color, #ff2e8a);
+  letter-spacing: -0.06em;
+}
+
+.footer-mini-bio {
+  font-size: 16px;
+  color: #7c7c7c;
+  letter-spacing: -0.06em;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+.footer-mini-copyright {
+  font-size: 10px;
+  color: #7c7c7c;
+  letter-spacing: -0.06em;
+  margin-top: 4px;
+}
+
+/* ===== PLAYGROUND GALLERY (playground.html) =====
+   Per Figma's "playground" frame: rows of same-height video/image tiles,
+   each with its own caption underneath — rendered from CONFIG.playground
+   by renderPlaygroundGallery() (playground.js), not hardcoded here. */
+
+/* .site-header is position:fixed (same as index.html's), so this page
+   needs the same exact top offset to clear it — --header-height is synced
+   by playground.js the same way script.js does it for .hero. */
+.playground-gallery {
+  margin: 0 auto;
+  margin-top: var(--header-height, 84px);
+  max-width: 1280px;
+  /* Generous top padding on purpose, per feedback — matches Figma's own
+     playground frame, where the first row sits well clear of the header,
+     not just a standard section's worth of breathing room. */
+  padding: 220px 0 140px;
+}
+
+@media (max-width: 1280px) {
+  .playground-gallery {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* One row = one run of same-height tiles. Height comes from JS (each row's
+   own `height`, CONFIG.playground.rows) since it differs per row; gap
+   between rows is deliberately WIDER than the gap between tiles within a
+   row (--cfg-playground-row-gap vs --cfg-playground-item-gap, both pushed
+   from CONFIG by applyConfigToCSSVars) — per feedback, that extra room is
+   what keeps a row's captions from reading as crowding into the next row's
+   images. */
+.playground-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--cfg-playground-item-gap, 24px);
+}
+
+.playground-row + .playground-row {
+  margin-top: var(--cfg-playground-row-gap, 80px);
+}
+
+/* Each tile's WIDTH is a relative weight (flex-grow), not a literal px
+   value — see CONFIG.playground.rows' own comment (config.js) for why:
+   this is what makes the row always fill the column exactly regardless of
+   itemGap, the same way Figma's own row did. flex-basis:0 is what makes
+   flex-grow read as a pure ratio instead of starting from each item's own
+   natural size. */
+.playground-item {
+  display: flex;
+  flex-direction: column;
+  flex: var(--item-weight, 1) 1 0;
+  min-width: 0; /* lets a flex item actually shrink below its content's natural width */
+}
+
+.playground-item-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.playground-item-caption {
+  margin-top: var(--cfg-playground-caption-gap, 16px);
+  text-align: center;
+  font-size: 16px;
+  line-height: 19.5px;
+  /* Reserves space for 2 lines always, whether a caption wraps or not —
+     otherwise a short one-line caption (e.g. "the last child") leaves its
+     media taller than its row-mates with a 2-line caption, since each
+     item's media fills whatever height its own caption doesn't use. */
+  min-height: 39px;
+  color: #a2a2a2;
+  letter-spacing: -0.06em;
+}
+
+/* ===== ABOUT (about.html) =====
+   Per Figma's "about-1"/"about-2" frames. Per feedback: everything here is
+   bounded to a 540px column EXCEPT .about-gallery, which deliberately
+   breaks out past it (see its own comment, below). Rendered from
+   CONFIG.about (config.js) by renderAboutPage() (about.js) — the photo is
+   the only piece hardcoded in about.html itself. */
+.about-content {
+  max-width: 540px;
+  margin: 0 auto;
+  margin-top: var(--header-height, 84px);
+  padding-top: var(--cfg-about-gap-top-heading, 120px); /* was 220px — moved up 100px per feedback; everything below just follows in normal flow */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Side padding only kicks in once the viewport itself gets narrower than
+   the column — same pattern as .hero/.featured-work's own side padding.
+   Having it UNCONDITIONALLY (as this used to) quietly shrank every full-
+   width child (like .about-artists, below) to less than the real 540px —
+   not just a visual nit, since "together exactly 540px" was the ask. */
+@media (max-width: 540px) {
+  .about-content {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Per Figma's "about-3" frame exactly: a theme-color dot before the
+   heading (Figma's own "Ellipse10" node is 22px), then the photo sits
+   beside the intro paragraph, the two bottom-aligned (.about-intro-row,
+   below) — no "Say hi on..." line, since about-3 doesn't have one.
+
+   This whole intro block is WIDER than the rest of the page's 540px
+   column (per Figma, and per feedback) — .about-content's max-width
+   doesn't apply to it. Both rows share the same explicit width so their
+   content lines up flush on the left, instead of one being centered
+   (shrink-to-fit) and the other stretched to the narrower 540px column.
+   min() keeps it from ever overflowing a narrow viewport. */
+.about-heading-row {
+  width: min(760px, calc(100vw - 48px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-heading-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cfg-theme-color, #ff2e8a);
+  flex-shrink: 0;
+  /* Small-big-small loop, continuous — independent of the heading's own
+     typewriter (runAboutHeadingTypewriter, about.js), which only touches
+     #aboutHeadingTyped. Every value here is a --cfg-heading-dot-pulse-*
+     CSS var (applyConfigToCSSVars, config.js) — tunable from the debug
+     panel's "About heading" section. */
+  animation: about-heading-dot-pulse var(--cfg-heading-dot-pulse-duration, 1400ms)
+    var(--cfg-heading-dot-pulse-easing, ease-in-out) infinite;
+}
+
+@keyframes about-heading-dot-pulse {
+  0%,
+  100% {
+    transform: scale(var(--cfg-heading-dot-pulse-min-scale, 1));
+  }
+  50% {
+    transform: scale(var(--cfg-heading-dot-pulse-max-scale, 1.4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-heading-dot {
+    animation: none;
+  }
+}
+
+.about-heading {
+  font-size: 30px;
+  font-weight: 500; /* Instrument Sans Medium, per Figma ("font-['Instrument_Sans:Medium']") */
+  color: #000;
+}
+
+/* Same blinking-bar cursor as the landing page's own typewriter
+   (.bracket-text .typing-cursor, style.css) — @keyframes blink is already
+   global, just reused here. */
+.about-heading .typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: middle;
+  background: currentColor;
+  animation: blink 0.8s step-end infinite;
+}
+
+/* Photo + paragraph, bottom-aligned per Figma (align-items: flex-end does
+   the alignment; the paragraph grows/shrinks, the photo stays its own
+   fixed size). Figma's own heading→photo gap is small (~35px, not a big
+   drop) — measured off the "about-3" frame directly. */
+.about-intro-row {
+  margin-top: var(--cfg-about-gap-heading-body, 35px);
+  width: min(760px, calc(100vw - 48px));
+  display: flex;
+  align-items: flex-end;
+  gap: var(--cfg-about-gap-body-photo, 32px);
+}
+
+.about-photo {
+  flex-shrink: 0;
+  width: 229px;
+  height: 342px;
+  object-fit: cover;
+  border-radius: var(--cfg-about-photo-radius, 12px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  /* Slow, deliberate rotate on hover — not a snap. */
+  transition: transform 600ms ease;
+}
+
+.about-photo:hover {
+  transform: rotate(4deg);
+}
+
+.about-intro {
+  flex: 1;
+  min-width: 0;
+  max-width: 440px;
+  font-size: 14px;
+  line-height: normal;
+  color: #000;
+}
+
+.about-intro p + p {
+  margin-top: 1em;
+}
+
+.about-section {
+  width: 100%;
+}
+
+/* Each section's own gap from whatever comes before it — independently
+   tunable from the debug panel, see --cfg-about-gap-* (applyConfigToCSSVars,
+   config.js). */
+.about-section--experience {
+  margin-top: var(--cfg-about-gap-experience, 60px);
+}
+
+.about-section--education {
+  margin-top: var(--cfg-about-gap-education, 60px);
+}
+
+.about-section--artists {
+  margin-top: var(--cfg-about-gap-artists, 60px);
+}
+
+.about-section--outside {
+  margin-top: var(--cfg-about-gap-outside, 60px);
+}
+
+.about-label {
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--default, #afafaf);
+  margin-bottom: 20px;
+}
+
+.about-list {
+  display: flex;
+  flex-direction: column;
+  /* Per feedback — this is a UI control (click to expand), not reading
+     copy, so a stray double-click/drag shouldn't highlight it like text. */
+  user-select: none;
+}
+
+/* One experience/education row — click anywhere on it to expand/collapse
+   its own .about-entry-details (see about.js); nothing happens if an entry
+   has none (see .about-entry.has-details, below). */
+.about-entry {
+  padding: 12px 0;
+  cursor: default;
+}
+
+.about-entry.has-details {
+  cursor: pointer;
+}
+
+.about-entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.about-entry-left {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+}
+
+/* Each entry's real company/school logo — downloaded from Figma's "about-3"
+   frame (about.js/config.js). object-fit:contain since logos arrive at
+   different native aspect ratios/padding, unlike a cropped photo. */
+.about-entry-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* CuriooWorks' logo is plain black text on white, so without this it
+   nearly disappears against the page's own white background. */
+.about-entry-icon--bordered {
+  border: 0.5px solid rgba(0, 0, 0, 0.2);
+}
+
+.about-entry-text {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.about-entry-company {
+  color: #000;
+}
+
+.about-entry-sep {
+  color: var(--default, #afafaf);
+}
+
+.about-entry-role {
+  color: var(--strong, #868686);
+}
+
+.about-entry-year {
+  font-size: 10px;
+  color: var(--default, #afafaf);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: 16px;
+}
+
+/* The expand/collapse itself: about.js sets this element's own `height`
+   (an explicit px, measured from its content's real scrollHeight) on every
+   click, toggling between that and 0 — so this transition always has a
+   real start and end value to animate between, which a bare CSS "height:
+   auto ↔ 0" can't do on its own (a first attempt here used the CSS-grid
+   0fr↔1fr trick instead, to skip the JS measuring — but animating `fr`
+   units in grid-template-rows turned out to not be reliably supported,
+   so it never actually collapsed). overflow:hidden is what clips the
+   content while this is shorter than it. */
+.about-entry-details-wrap {
+  height: 0;
+  overflow: hidden;
+  transition: height 300ms ease;
+}
+
+.about-entry-details {
+  list-style: disc;
+  margin: 12px 0 0 81px; /* 63px icon+gap, same as the row's own text column, + the bullet's own 18px indent */
+  font-size: 12px;
+  color: var(--strong, #868686);
+}
+
+.about-entry-details li + li {
+  margin-top: 4px;
+}
+
+.about-artists {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  /* Figma's own artist row height, exactly — our .about-content column is
+     already scaled 1:1 to Figma's own 540px width (see that rule's own
+     comment), so this lines up with no unit conversion needed. */
+  height: 148px;
+}
+
+.about-artist {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* NOT equal thirds — see CONFIG.about.artists's own comment (config.js)
+     for why Xu Bing's is deliberately wider. */
+  flex: var(--artist-weight, 1) 1 0;
+  min-width: 0;
+}
+
+.about-artist-photo {
+  width: 100%;
+  /* Fixed (not height:100%) + flex-shrink:0 — with height:100% here, a
+     longer two-line name (Giorgia Lupi's wraps, the other two don't)
+     would make its flex column ask for more total height than the row's
+     148px, and the default flex-shrink would squeeze THIS, the photo,
+     down to make room instead of letting the name spill past the row. */
+  height: 148px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.about-artist-name {
+  margin-top: 10px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--default, #afafaf);
+  text-align: center;
+}
+
+/* Deliberately NOT inside .about-content, and deliberately NOT capped to
+   540px (or even 1280px) — per feedback, this is the one part of the page
+   allowed to break out, all the way to the viewport edges. The usual
+   full-bleed trick: 100vw is the WHOLE viewport regardless of this
+   element's own position in the document, and shifting left by half of
+   that (minus half of its own 100% width) re-centers it under content
+   that's still width-constrained above and below it. */
+.about-gallery {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  /* The visible gap above the first photo is this margin PLUS the padding
+     below (there's no margin-bottom on the "Outside of work" label itself
+     to borrow from, unlike .about-label's 20px before .about-artists) — 0
+     here + the padding's 24px lands close to that same ~20px. */
+  margin-top: 0;
+  /* Real breathing room, not a clever overflow-axis trick: however far a
+     hovered photo can lift (see .about-gallery-item:hover's translateY)
+     plus its shadow's blur radius, as long as that's less than this
+     padding, the lift never reaches this box's own edge and so never gets
+     clipped by the overflow-y below. The track itself (not this element)
+     carries the fixed 290px photo height — see .about-gallery-track. */
+  padding: 24px 0;
+  /* overflow-x hidden is what hides the track's off-screen duplicate set
+     (see .about-gallery-track below) — that part's load-bearing.
+     overflow-y is ALSO hidden (not "visible"/"auto") on purpose: with the
+     padding above giving the lift enough room, there's nothing left that
+     needs to be allowed to spill past this box, and a plain "hidden" here
+     avoids relying on the overflow spec's hidden+visible→auto quirk. */
+  overflow-x: hidden;
+  overflow-y: hidden;
+}
+
+/* Holds TWO back-to-back copies of CONFIG.about.gallery (built in
+   renderAboutGallery, about.js) — a classic seamless-loop marquee: once the
+   animation has slid exactly one copy's width, the second copy sits
+   pixel-for-pixel where the first one started, so the jump back to 0 is
+   invisible and it reads as one continuous strip. --carousel-distance
+   (that exact width, in px) is measured from the real rendered layout
+   rather than computed from CONFIG.about.gallery's own numbers, so it
+   can't drift out of sync with the actual gap/item sizes below. */
+.about-gallery-track {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 290px; /* fixed here, not on .about-gallery — see that rule's own comment */
+  width: max-content;
+  animation: about-gallery-scroll 32s linear infinite;
+}
+
+@keyframes about-gallery-scroll {
+  from {
+    transform: translateX(calc(-1 * var(--carousel-distance, 0px)));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Deliberately has NO overflow:hidden of its own — a box's own box-shadow
+   gets clipped by its own overflow, so the hover shadow below lives on
+   this un-clipped element while .about-gallery-item-inner (immediately
+   below) is the one that actually clips the photo to its rounded box. */
+.about-gallery-item {
+  flex: 0 0 var(--item-width, 200px);
+  width: var(--item-width, 200px);
+  position: relative;
+  cursor: default; /* it's a hover-for-caption photo, not a link/button — the pointer finger was misleading */
+  /* All 4 values tunable live in the debug panel's "About gallery hover"
+     section (CONFIG.aboutGalleryHover, pushed here by applyConfigToCSSVars,
+     config.js) — nothing below is hardcoded. */
+  transition: transform var(--cfg-about-gallery-hover-duration, 200ms) var(--cfg-about-gallery-hover-easing, ease) var(--cfg-about-gallery-hover-delay, 0ms),
+    box-shadow var(--cfg-about-gallery-hover-duration, 200ms) var(--cfg-about-gallery-hover-easing, ease) var(--cfg-about-gallery-hover-delay, 0ms);
+}
+
+/* The hover flourish baothiento.com/about's own gallery uses as its model
+   (lift + subtle scale-up), plus a light drop shadow. z-index lifts the
+   hovered photo above its row neighbors once it's scaled past them.
+   Driven by a JS-toggled class (mountAboutGalleryHover, about.js) rather
+   than a plain :hover — a bare :hover would snap back the instant the
+   cursor leaves, with no way to hold the lifted look for a beat first. */
+.about-gallery-item.is-active {
+  transform: translate(var(--cfg-about-gallery-hover-lift-x, 0px), var(--cfg-about-gallery-hover-lift-y, -10px))
+    scale(var(--cfg-about-gallery-hover-scale, 1.03));
+  box-shadow: var(--cfg-about-gallery-hover-shadow, 0 8px 16px rgba(0, 0, 0, 0.08));
+  z-index: 2;
+}
+
+.about-gallery-item-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.about-gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Follows the cursor while it's over a gallery photo with a caption set
+   (see mountAboutGalleryHover, about.js) — hidden entirely for one with no
+   caption yet, rather than showing an empty pill. */
+.about-gallery-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  padding: 10px;
+  font-size: 12px;
+  color: #343434;
+  white-space: nowrap;
+}
+
+/* ===== CASE STUDY (nyugo.html, and any future case study page) =====
+   Per Figma's "portfolio outline" frame. Wider than about.html's 540px
+   column — a left sidebar nav sits beside a ~760px content column. Only
+   the hero/role/nav shell and one content section (Impact) exist so far;
+   everything's gaps/sizes come from CONFIG.caseStudy (config.js) so the
+   rest of the sections can be matched to Figma without a code change. */
+.case-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  margin-top: var(--header-height, 84px);
+  padding: 80px 24px 160px;
+  /* Clips the research photos' rotated corners (purely visual overflow —
+     see .case-research-photo) so they can't widen the page's scrollable
+     area. `clip`, unlike `hidden`/`auto`, doesn't make this a scroll
+     container, so it doesn't break .case-sidebar's position:sticky the
+     way body's own overflow-x did (see that rule's own comment). */
+  overflow-x: clip;
+}
+
+.case-hero-video {
+  width: 100%;
+  display: block;
+  border-radius: 12px;
+  background: #f5f5f5;
+}
+
+.case-hero-tagline {
+  margin-top: var(--cfg-case-hero-tagline-gap, 48px);
+  font-size: 28px;
+  color: #1a1a1a;
+}
+
+.case-hero-tagline-highlight {
+  color: #2b9fa4; /* NYU GO's own teal accent, distinct from the site's pink theme color */
+}
+
+.case-hero-tagline-highlight--bline {
+  color: #f4b940; /* B-Line's own yellow, used instead of the teal above on its own tagline */
+}
+
+.case-hero-tagline-highlight--matchspace {
+  color: #a7132f; /* matchspace's own maroon accent (Figma's "action/primary"), distinct from the other case studies' highlight colors */
+}
+
+/* Sidebar (breadcrumb + chapter nav, sticky as one unit) sits beside the
+   role row + content sections — both columns start at the same top, right
+   under the tagline. */
+.case-body {
+  margin-top: var(--cfg-case-tagline-role-gap, 64px);
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.case-sidebar {
+  position: sticky;
+  top: calc(var(--header-height, 84px) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.case-breadcrumb {
+  font-size: 14px;
+  color: #888;
+  text-decoration: none;
+}
+
+.case-breadcrumb:hover {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+.case-breadcrumb strong {
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+.case-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.case-nav a {
+  font-size: 14px;
+  color: #aaa;
+  text-decoration: none;
+}
+
+.case-nav a.active {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+.case-nav a:hover {
+  color: var(--cfg-theme-color, #ff2e8a);
+}
+
+/* Each case study's chapter nav highlights in its own primary color
+   instead of the site's generic pink theme color. */
+.case-study-page--nyugo .case-nav a.active,
+.case-study-page--nyugo .case-nav a:hover {
+  color: #2b9fa4; /* NYU GO's own teal, matches .case-hero-tagline-highlight */
+}
+
+.case-study-page--bline .case-nav a.active,
+.case-study-page--bline .case-nav a:hover {
+  color: #f4b940; /* B-Line's own yellow, matches .case-hero-tagline-highlight--bline */
+}
+
+.case-study-page--matchspace .case-nav a.active,
+.case-study-page--matchspace .case-nav a:hover {
+  color: #a7132f; /* matchspace's own maroon, matches .case-hero-tagline-highlight--matchspace */
+}
+
+/* The "← Work / [case study]" breadcrumb's hover highlight, same per-case-
+   study colors as the chapter nav above. */
+.case-study-page--nyugo .case-breadcrumb:hover {
+  color: #2b9fa4;
+}
+
+.case-study-page--bline .case-breadcrumb:hover {
+  color: #f4b940;
+}
+
+.case-study-page--matchspace .case-breadcrumb:hover {
+  color: #a7132f;
+}
+
+.case-main {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The line only runs under these 4 columns — not the full row, now that
+   the breadcrumb lives in the sidebar instead of sharing this grid. */
+.case-role-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #eee;
+}
+
+.case-role-col-label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #aaa;
+  margin-bottom: 8px;
+}
+
+.case-role-col-value {
+  font-size: 14px;
+  color: #1a1a1a;
+  line-height: 1.5;
+}
+
+.case-sections {
+  margin-top: var(--cfg-case-role-content-gap, 64px);
+  display: flex;
+  flex-direction: column;
+}
+
+.case-section + .case-section {
+  margin-top: var(--cfg-case-section-gap, 100px);
+}
+
+.case-section {
+  /* Every section's own content (subtitle/title/description/images/etc.)
+     reads at a fixed 800px, per feedback — not whatever width .case-main
+     happens to be at a given viewport. */
+  max-width: 800px;
+  /* So a nav click (or a URL with #hash) lands with the section clear of
+     the fixed header, not flush against it. */
+  scroll-margin-top: calc(var(--header-height, 84px) + 24px);
+}
+
+/* The reusable subtitle/title/description template — every content
+   section (Impact, Overview, ...) is built from this same trio. */
+.case-subtitle {
+  font-size: var(--cfg-case-subtitle-size, 13px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #aaa;
+}
+
+.case-title {
+  margin-top: var(--cfg-case-subtitle-title-gap, 12px);
+  font-size: var(--cfg-case-title-size, 32px);
+  font-weight: 400;
+  color: #1a1a1a;
+  line-height: 1.3;
+}
+
+.case-title strong {
+  font-weight: 600;
+}
+
+/* "matchspace" inside "Introducing matchspace" — the case study's own
+   primary color, same maroon as .case-hero-tagline-highlight--matchspace. */
+.case-title-highlight--matchspace {
+  color: #a7132f;
+}
+
+/* Each Iteration heading ("01 Showing more visual feedback...") — smaller
+   and lighter than the other .case-title headings, per Figma. */
+.case-iteration-title {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* The "01"/"02"/"03" beside each Iteration heading — bold and matchspace
+   red, per Figma, rather than the plain bold black .case-title strong
+   gets elsewhere (e.g. "Introducing matchspace"). margin-right (rather
+   than a literal space in the markup) keeps the number close to the
+   heading text, per Figma. */
+.case-iteration-number {
+  margin-right: 6px;
+  font-weight: 700;
+  color: #a7132f;
+}
+
+.case-description {
+  margin-top: var(--cfg-case-title-description-gap, 16px);
+  font-size: var(--cfg-case-description-size, 16px);
+  color: #888;
+  line-height: 1.6;
+}
+
+/* A second title beat reusing the same "Overview" subtitle above it —
+   no subtitle of its own, so its top gap isn't the subtitle->title one. */
+.case-title--continued {
+  margin-top: 64px;
+}
+
+/* "01" right after the "Key Iterations" eyebrow (no middle title between
+   them anymore, per Figma) sits close to it, overriding the large
+   .case-title--continued gap meant for 02/03 further down. */
+.case-insight-title + .case-iteration-title {
+  margin-top: 16px;
+}
+
+/* Each "Insight N" title — its own gap, tunable separately from the
+   Overview continuation's (above), via the debug panel's "Case study"
+   section (CONFIG.caseStudy.insightGap). */
+.case-insight-title {
+  margin-top: var(--cfg-case-insight-gap, 64px);
+  font-size: 18px;
+  font-weight: 500;
+  color: #888;
+}
+
+/* An image (exported straight from Figma — see nyugo.html's own comments)
+   paired with a column of supporting facts beside it, used for the
+   shuttle-reach stats. No border-radius: neither Figma group has one, it
+   isn't ours to add. */
+.case-figure-row {
+  margin-top: 40px;
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.case-figure-row-image {
+  width: 570px; /* 1.5x — per feedback */
+  display: block;
+  flex-shrink: 0;
+}
+
+.case-stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.case-stat-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.case-stat-label {
+  font-size: 14px;
+  color: #868686;
+}
+
+/* Impact's own 4-tile metrics row (Figma node 470:62400) — a horizontal
+   row, unlike .case-stat-list's vertical stack above. */
+.case-impact-metrics {
+  margin-top: 40px;
+  display: flex;
+  gap: 28px;
+}
+
+.case-impact-metric {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.case-impact-metric-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #2b9fa4;
+}
+
+.case-impact-metric-label {
+  font-size: 14px;
+  color: #868686;
+}
+
+/* A full-width image exported straight from Figma as one flattened group
+   (e.g. "overview-problems": a screenshot + the quote bubbles pointing at
+   it) — no border-radius added here either, same reasoning as above. */
+.case-figure-full {
+  margin-top: 40px;
+  width: 100%;
+  display: block;
+}
+
+/* Key Flows: a real screen recording beside its label/title/description.
+   No phone bezel here — the recordings already show the device frame. */
+.case-flow {
+  margin-top: var(--cfg-case-flow-gap, 40px);
+  display: flex;
+  align-items: flex-start;
+  gap: 60px;
+}
+
+.case-flow:first-of-type {
+  margin-top: 24px;
+}
+
+.case-flow-video {
+  width: 280px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.case-flow-text {
+  max-width: 417px;
+}
+
+.case-flow-label {
+  font-size: 16px;
+  color: #aaa;
+}
+
+.case-flow-title {
+  margin-top: 4px;
+  font-size: 24px;
+  font-weight: 600;
+  color: #868686;
+}
+
+.case-flow-text .case-description {
+  margin-top: 24px;
+}
+
+/* The 3 interview photos, tilted like loose polaroids — matching Figma's
+   own "Polaroid" treatment (a white border + shadow + a slight rotation
+   per photo) rather than a plain grid. */
+.case-research-photos {
+  margin-top: 40px;
+  display: flex;
+}
+
+/* Overlapping instead of gapped — 3 × 280px photos side by side would run
+   wider than the section's fixed 800px, so they lay on top of each other
+   a little instead (280 × 3 − 20px overlap × 2 = 800px exactly). Later
+   photos paint over earlier ones for free, with no z-index needed. */
+.case-research-photo + .case-research-photo {
+  margin-left: -20px;
+}
+
+.case-research-photo {
+  width: 280px;
+  border: 8px solid #fff;
+  box-shadow: 2px 2px 16px rgba(0, 0, 0, 0.1);
+  display: block;
+}
+
+.case-research-photo--1 {
+  transform: rotate(-6deg);
+}
+
+.case-research-photo--2 {
+  transform: rotate(0.5deg);
+}
+
+.case-research-photo--3 {
+  transform: rotate(3deg);
+}
+
+.case-research-photos + .case-description {
+  margin-top: 40px;
+}
+
+/* Each insight's Problem/Solution pair — an image (exported straight from
+   Figma, phone bezel included) above its own label/title/description. */
+.case-problem-solution {
+  margin-top: 30px;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px; /* 2 × 380px column + this gap = 800px total, per feedback */
+}
+
+.case-ps-col {
+  width: 380px;
+}
+
+.case-ps-image {
+  width: 100%;
+  display: block;
+}
+
+.case-ps-label {
+  margin-top: 20px;
+  font-size: 16px;
+  color: #aaa;
+}
+
+.case-ps-title {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #868686;
+  /* Reserves 2 lines always, so a short one-line title (e.g. "Show only
+     relevant information") doesn't leave its own description starting
+     higher than the paired column's — same reasoning as the playground
+     gallery's captions (style.css, .playground-item-caption). */
+  min-height: calc(24px * 1.2 * 2);
+}
+
+.case-ps-col .case-description {
+  margin-top: 20px;
+}
+
+/* Before/After: a segmented pill toggles which one of the 2 images below
+   it is shown — only the active one, not both stacked. */
+.case-before-after {
+  margin-top: var(--cfg-ba-title-toggle-gap, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* The gap after a widget's caption — whatever comes right after it,
+   whether that's another widget directly (e.g. "The home page" ->
+   "The service page") or a new title (e.g. -> "One clear path to get
+   in touch"). Both selectors share one CSS var so the debug panel's
+   single "caption -> next widget/title" slider covers both cases, and
+   both win over the more generic rules above/elsewhere since they're
+   more specific. */
+.case-before-after + .case-before-after,
+.case-before-after + .case-title--continued {
+  margin-top: var(--cfg-ba-caption-next-gap, 40px);
+}
+
+.case-before-after-toggle {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #ecedee;
+  border-radius: 999px;
+}
+
+/* Glides behind whichever button is active (see moveSliderTo, nyugo.js) —
+   the overshoot easing is what gives it the "elastic" snap-into-place feel. */
+.case-before-after-slider {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  bottom: 10px;
+  border-radius: 999px;
+  background: #22252b;
+  transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1), width 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.case-before-after-btn {
+  position: relative;
+  z-index: 1;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: #868686;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.case-before-after-btn.active {
+  color: #fff;
+}
+
+.case-before-after-image {
+  margin-top: var(--cfg-ba-toggle-video-gap, 30px);
+  width: 100%;
+  display: none;
+}
+
+.case-before-after-image.active {
+  display: block;
+  /* A quick elastic "pop" every time a different image becomes active —
+     the overshoot (scale past 1, then settle) is what reads as elastic
+     rather than a plain fade. */
+  animation: case-before-after-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes case-before-after-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* B-Line's own before/after captions (from the "Before & After
+   Description" Figma spec) — NYU GO's toggles don't have these, since
+   their before/after titles live in the section's own title/description
+   above instead. */
+.case-before-after-caption {
+  margin-top: var(--cfg-ba-video-caption-gap, 20px);
+  max-width: var(--cfg-ba-caption-width, 800px);
+  font-size: 15px;
+  color: #888;
+  line-height: 1.6;
+  text-align: center;
+  display: none;
+}
+
+.case-before-after-caption.active {
+  display: block;
+}
+
+/* A small label under a demo's video when one title covers more than one
+   fix (e.g. "Show what B-Line offers up front" has both a home-page and
+   a service-page before/after) — sits where Figma's own canvas has it,
+   right under the screenshot and above the (spec-only) caption text. */
+.case-before-after-sublabel {
+  margin-top: var(--cfg-ba-video-sublabel-gap, 16px);
+  font-size: 16px;
+  color: #afafaf;
+}
+
+.case-before-after-sublabel + .case-before-after-caption {
+  margin-top: var(--cfg-ba-sublabel-caption-gap, 8px);
+}
+
+/* Deliverables keeps everything left-aligned, unlike NYU GO's own
+   centered before/after toggles. */
+#deliverables .case-before-after {
+  align-items: flex-start;
+}
+
+#deliverables .case-before-after-caption {
+  text-align: left;
+}
+
+/* Reflection's two "What I learned" entries — a small dark title and a
+   gray paragraph under it, same template as everywhere else (.case-title/
+   .case-description) just set smaller since each entry is a sub-point,
+   not its own section. */
+.case-reflection-items {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.case-reflection-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+/* ===== matchspace case study: Overview / Design Goal ===== */
+
+/* The "4 of 5" stat accompanying the Overview's continuation title — a big
+   number beside its own explanatory sentence, matching Figma's own
+   "But · Option A · Stat" layout. */
+.case-stat {
+  margin-top: 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+}
+
+.case-stat-big {
+  font-size: 72px;
+  color: #a7132f;
+  line-height: 1;
+}
+
+.case-stat .case-description {
+  max-width: 420px;
+}
+
+/* Design Goal's 3 numbered principles, side by side with a divider between
+   each — same divider-line idea as B-Line's .case-goal-grid, just a single
+   row of 3 instead of a 2x2 grid. */
+.case-principles {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 48px;
+}
+
+.case-principle {
+  position: relative;
+}
+
+.case-principle::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #ececec;
+}
+
+.case-principle:first-child::before {
+  display: none;
+}
+
+.case-principle-number {
+  font-size: 32px;
+  color: #a7132f;
+}
+
+.case-principle-title {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.case-principle .case-description {
+  margin-top: 8px;
+}
+
+/* An icon-circle alternative to .case-principle-number above, for beats
+   that use a pictogram instead of 01/02/03 (Solution's 3 feature
+   highlights, Figma's own mic/checklist/pie-chart icons). */
+.case-principle-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f7f8f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.case-principle-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: #a7132f;
+}
+
+/* A single full-width diagram/screenshot exported straight from Figma
+   (the CRM diagram, affinity map, sitemap, etc. — all live inside one
+   flattened "Outline 3" frame with no sub-layers, so these are pixel
+   crops of that frame rather than individually exported assets), plus
+   its own caption underneath. */
+.case-diagram {
+  margin-top: 16px;
+}
+
+.case-diagram-image {
+  /* Natural size, never stretched past it — these are pixel crops of a
+     flattened Figma frame (see comment above), so scaling one up to fill
+     the 800px column just blurs it. Centered since most of them (the CRM
+     diagram, the agent's-head diagram) are narrower than the column. */
+  max-width: 100%;
+  display: block;
+  margin: 0 auto;
+}
+
+.case-figure-caption {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #aaa;
+}
+
+/* Research & Design Process's own stat row (5 Interviews, 6 Card sorts,
+   ...) — horizontal with a divider line between each, unlike the
+   vertical .case-stat-list used elsewhere. */
+.case-research-stats {
+  margin-top: 32px;
+  display: flex;
+}
+
+.case-research-stat {
+  padding: 0 32px;
+  border-left: 1px solid #ececec;
+}
+
+.case-research-stat:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.case-research-stat-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: #a7132f;
+}
+
+.case-research-stat-label {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #868686;
+}
+
+/* A 2-up comparison of short labeled takeaways (Market Research's own
+   "Tedious" / "Uninformative"), each a centered red headline over its
+   explanation, split by a vertical divider. */
+.case-compare-2col {
+  margin-top: 32px;
+  display: flex;
+  text-align: center;
+}
+
+.case-compare-col {
+  flex: 1;
+  padding: 0 32px;
+}
+
+.case-compare-col + .case-compare-col {
+  border-left: 1px solid #ececec;
+}
+
+.case-compare-title {
+  font-size: 20px;
+  font-weight: 500;
+  color: #a7132f;
+}
+
+.case-compare-col .case-description {
+  margin-top: 8px;
+}
+
+/* Key Flows' own intro line ("Imagine yourself as a residential real
+   estate agent...") — a plain red rule beside italic-free body text,
+   distinct from .case-scenario's big decorative quote mark elsewhere. */
+.case-flow-intro {
+  margin-top: 24px;
+  margin-left: 96px;
+  padding-left: 20px;
+  border-left: 4px solid #a7132f;
+  font-size: 16px;
+  color: #888;
+  line-height: 1.6;
+}
+
+/* Research & Design Process's own numbered insight beats (Insight 01/02)
+   — a small red eyebrow, a title, a description, then a bordered quote
+   with its attribution. */
+.case-insight {
+  margin-top: 48px;
+}
+
+.case-insight-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a7132f;
+}
+
+.case-insight-quote {
+  margin-top: 20px;
+  margin-left: 80px;
+  padding-left: 20px;
+  border-left: 6px solid #a7132f;
+}
+
+.case-insight-quote-text {
+  font-size: 20px;
+  color: #1a1a1a;
+  line-height: 1.4;
+}
+
+.case-insight-quote-attribution {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #aaa;
+}
+
+/* Low-fi User Tests' own 3-up findings row — a red "FINDING 0N" eyebrow,
+   a title, then the verbatim quote that surfaced it. */
+.case-findings {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 32px;
+}
+
+.case-finding-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #a7132f;
+}
+
+.case-finding-title {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.case-finding-quote {
+  margin-top: 12px;
+  font-size: 15px;
+  font-style: italic;
+  color: #888;
+  line-height: 1.5;
+}
+
+/* Key Flows, matchspace's own layout — Figma stacks each flow's label and
+   title ABOVE a full-width video, with the caption below it, unlike
+   bline/nyugo's side-by-side .case-flow (video left, text right). This is
+   its own component rather than a reuse, since Outline 3's own layout is
+   genuinely different, not just a styling tweak. */
+.case-flow-stack {
+  margin-top: 48px;
+}
+
+.case-flow-stack-label {
+  font-size: 15px;
+  color: #a7132f;
+}
+
+.case-flow-stack-title {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.case-flow-stack-video {
+  margin-top: 20px;
+  width: 100%;
+  display: block;
+  border-radius: 8px;
+}
+
+.case-flow-stack .case-description {
+  margin-top: 16px;
+}
+
+/* Key Decisions & Iterations, matchspace's own layout — Figma shows a
+   static, always-visible row of labeled images (BEFORE/AFTER, or
+   ITERATION 1/ITERATION 2/FINAL) side by side, not an interactive
+   toggle like bline/nyugo's .case-before-after pill-switcher. The
+   "winning" column (AFTER / FINAL) gets a red border, label and caption;
+   the rest stay gray. */
+.case-compare {
+  margin-top: 24px;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.case-compare-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.case-compare-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #aaa;
+}
+
+.case-compare-item--highlight .case-compare-label {
+  color: #a7132f;
+}
+
+.case-compare-image {
+  margin-top: 8px;
+  width: 100%;
+  display: block;
+  border: 1px solid #ececee;
+  border-radius: 8px;
+}
+
+.case-compare-item--highlight .case-compare-image {
+  border-color: #a7132f;
+}
+
+.case-compare-caption {
+  margin-top: 12px;
+  font-size: 15px;
+  color: #868686;
+}
+
+.case-compare-item--highlight .case-compare-caption {
+  color: #a7132f;
+}
+
+/* Outcome's testimonial quote — a big decorative opening-quote mark
+   beside the quote text, with the attribution right-aligned underneath
+   (matches Figma's layout). Kept in the site's own Instrument Sans
+   rather than pulling in the Plus Jakarta Sans font Figma uses just for
+   this one glyph — not worth a new font load for a single character. */
+.case-quote {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 24px;
+}
+
+.case-quote-mark {
+  grid-row: 1 / 3;
+  font-weight: 700;
+  font-size: 160px;
+  line-height: 1;
+  color: #f4b940;
+}
+
+.case-quote-text {
+  font-size: 16px;
+  color: #343434;
+  line-height: 1.6;
+}
+
+.case-quote-attribution {
+  margin-top: 20px;
+  text-align: right;
+  font-size: 16px;
+  color: #343434;
+}
+
+.case-quote-attribution strong {
+  display: block;
+  font-weight: 700;
+}
+
+/* ===== B-Line case study: Design Goal / Research Process ===== */
+
+/* Design Goal's 4 perspective cards, 2x2 with a divider line between
+   every quadrant (the lines are the 2 absolutely-positioned Figma
+   vectors — .case-goal-divider-v/h below — not a CSS border, so they can
+   sit exactly between the columns/rows instead of hugging one card's edge). */
+.case-goal-grid {
+  margin-top: 48px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 40px;
+  column-gap: 48px;
+}
+
+.case-goal-divider-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: #ececec;
+}
+
+.case-goal-divider-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: #ececec;
+}
+
+.case-goal-card-icon {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.case-goal-card-title {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.case-goal-card .case-description {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+/* "My role on the team:" — a small star + label, then its own paragraph
+   underneath (not part of the subtitle/title/description template, since
+   it's a side-note rather than the section's main point). */
+.case-role-note {
+  margin-top: 150px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.case-role-note-icon {
+  width: 38px;
+  height: 38px;
+  display: block;
+}
+
+/* Same size/weight as a .case-title, per Figma — this note reads as its
+   own small heading, not a minor label. */
+.case-role-note-label {
+  font-size: 32px;
+  font-weight: 400;
+  color: #1a1a1a;
+  line-height: 1.3;
+}
+
+.case-role-note-text {
+  margin-top: 12px;
+  font-size: 16px;
+  color: #888;
+  line-height: 1.6;
+}
+
+/* Research Process's "Method" row: 4 icon+title+description steps side by
+   side, divided by a vertical line between each (border-left on every
+   step but the first, rather than a separate line element per gap). */
+.case-method-steps {
+  margin-top: 32px;
+  display: flex;
+}
+
+.case-method-step {
+  flex: 1;
+  padding: 0 24px;
+}
+
+.case-method-step:first-child {
+  padding-left: 0;
+}
+
+.case-method-step + .case-method-step {
+  border-left: 1px solid #ececec;
+}
+
+/* These 4 icons aren't all the same aspect ratio in Figma itself (the
+   camera and eye icons are wider than tall) — fixing both width and
+   height here would squash/stretch them, so only height is fixed and
+   width follows the source SVG's own ratio. */
+.case-method-step-icon {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+.case-method-step-title {
+  margin-top: 16px;
+  font-size: 17px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.case-method-step .case-description {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+/* The usability-test scenario: a decorative quote mark beside the
+   "Scenario" label + its paragraph, then the 4 tasks participants were
+   given, numbered and laid out in a row like .case-method-steps above. */
+.case-scenario {
+  margin-top: 32px;
+  display: flex;
+  gap: 24px;
+}
+
+.case-scenario-quote {
+  flex-shrink: 0;
+  font-size: 160px;
+  line-height: 1;
+  color: #f4b940; /* B-Line's own yellow, distinct from NYU GO's teal (case-hero-tagline-highlight) */
+  font-weight: 700;
+}
+
+.case-scenario-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.case-scenario-text {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #888;
+  line-height: 1.6;
+}
+
+.case-tasks-label {
+  margin-top: 32px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #afafaf;
+}
+
+/* A single horizontal line runs under all 4 tasks with their dots sitting
+   on it (Figma's own "Vector 5" + ellipses) — not vertical dividers
+   between columns like .case-method-steps above. The 4 columns aren't
+   equal width (title lengths vary, so flex distributes extra space
+   unevenly), so the line can't be a fixed-percentage CSS rule — its exact
+   left/width is measured from the real dot positions and set inline by
+   positionTasksLine() in bline.js. */
+.case-tasks {
+  margin-top: 16px;
+  display: flex;
+  position: relative;
+}
+
+.case-tasks-line {
+  position: absolute;
+  height: 1px;
+  background: #f4b940;
+}
+
+.case-task {
+  flex: 1;
+  padding: 0 24px;
+}
+
+.case-task:first-child {
+  padding-left: 0;
+}
+
+.case-task-number {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f4b940;
+}
+
+.case-task-dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: #f4b940;
+}
+
+.case-task-title {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1a1a1a;
+}
+
+.case-task .case-description {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+/* The "What we found" accordion — only one finding open at a time, each
+   with a numbered pill, a title that toggles it, and (while open) a list
+   of supporting bullet points. See mountFindingsAccordion (bline.js). */
+.case-accordion {
+  margin-top: 32px;
+  border-top: 1px solid #ececec;
+}
+
+.case-accordion-item {
+  border-bottom: 1px solid #ececec;
+}
+
+.case-accordion-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.case-accordion-number {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f4b940;
+  font-size: 14px;
+  font-weight: 700;
+  color: #343434;
+}
+
+.case-accordion-title {
+  flex: 1;
+  font-size: 24px;
+  font-weight: 500;
+  color: #343434;
+}
+
+.case-accordion-chevron {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: block;
+  /* Rotated instead of swapped for a down-pointing icon when open, so
+     there's one image to preload and a smooth turn instead of a snap. */
+  transition: transform 200ms ease;
+}
+
+.case-accordion-item.open .case-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+/* Collapsed by default (height: 0, clipped) — see mountFindingsAccordion,
+   which sets an explicit max-height from scrollHeight so this can
+   actually transition instead of snapping with a plain display:none. */
+.case-accordion-body {
+  max-height: 0;
+  overflow: hidden;
+  padding-left: 48px;
+  padding-right: 40px;
+  transition: max-height 300ms ease;
+}
+
+.case-accordion-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 26px;
+}
+
+.case-accordion-point:first-child {
+  padding-top: 0;
+}
+
+.case-accordion-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 14px;
+  margin-top: 7px;
+  border-radius: 3px;
+  background: #f4b940;
+}
+
+.case-accordion-point p {
+  font-size: 16px;
+  color: #6b6b6b;
+  line-height: 1.5;
+}
+
+.case-accordion-point strong {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f4b940;
+}
+
+/* "Read Full Report" — a pill link, same shape as .case-before-after-btn
+   but standalone rather than part of a toggle pair. */
+.case-link-button {
+  margin-top: 32px;
+  display: inline-block;
+  padding: 12px 24px;
+  border: 1px solid #1a1a1a;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a1a;
+  text-decoration: none;
+  transition: background 200ms ease, color 200ms ease;
+}
+
+.case-link-button:hover {
+  background: #1a1a1a;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .case-role-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .case-body {
+    grid-template-columns: 1fr;
+  }
+  .case-sidebar {
+    position: static;
+    gap: 16px;
+  }
+  .case-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .case-goal-grid {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
+  }
+  .case-goal-divider-v,
+  .case-goal-divider-h {
+    display: none;
+  }
+  .case-method-steps,
+  .case-tasks {
+    flex-direction: column;
+    gap: 24px;
+  }
+  .case-method-step,
+  .case-task {
+    padding: 0 !important;
+    border: none !important;
+  }
+  .case-tasks-line {
+    display: none;
+  }
+  .case-scenario {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .case-principles {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .case-principle {
+    padding-left: 0;
+  }
+  .case-principle::before {
+    display: none;
+  }
+  .case-research-stats {
+    flex-wrap: wrap;
+    row-gap: 20px;
+  }
+  .case-research-stat {
+    width: 50%;
+    padding: 0 16px;
+  }
+  .case-compare-2col {
+    flex-direction: column;
+    gap: 24px;
+  }
+  .case-compare-col + .case-compare-col {
+    border-left: none;
+    border-top: 1px solid #ececee;
+    padding-top: 24px;
+  }
+  .case-findings {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .case-flow-intro {
+    margin-left: 24px;
+  }
+  .case-insight-quote {
+    margin-left: 20px;
+  }
+  .case-compare {
+    flex-direction: column;
+  }
+}
