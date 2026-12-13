@@ -133,9 +133,9 @@ a {
   color: var(--cfg-theme-color, #ff2e8a);
 }
 
-/* A plain <span>, not a link (per feedback — no destination to send
-   anyone to) — sits in the grid's 3rd column, mirroring the logo's 1fr
-   column on the left so the nav (2nd column) stays centered. */
+/* Links out to the resume (Google Drive) — sits in the grid's 3rd column,
+   mirroring the logo's 1fr column on the left so the nav (2nd column)
+   stays centered. */
 .resume-link {
   display: inline-flex;
   align-items: center;
@@ -145,10 +145,8 @@ a {
 
 /* External-link style arrow: smaller than the text, and sitting at the
    TOP of the line (not vertically centered with "resume") — the usual
-   superscript-arrow treatment for an outbound link, kept even though this
-   one no longer goes anywhere, since it's still styled to read as that
-   same kind of button. align-self overrides .resume-link's own
-   align-items:center just for this one flex item. */
+   superscript-arrow treatment for an outbound link. align-self overrides
+   .resume-link's own align-items:center just for this one flex item. */
 .resume-link-icon {
   width: 10px;
   height: 10px;

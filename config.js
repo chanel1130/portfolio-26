@@ -498,7 +498,7 @@ const DEFAULT_CONFIG = {
       status: 'Shipped 2025',
       tags: 'Product Design, UX for AI',
       description: "Designing Trust for WeFIRE's Personal Finance AI Assistant",
-      image: '',
+      image: 'assets/work-images/wefire-thumbnail.jpg',
     },
   ],
 };
