@@ -5,19 +5,11 @@
 // Every control writes straight into CONFIG, then:
 //  - saveConfig() persists it to localStorage
 //  - applyConfigToCSSVars() pushes CSS-facing values onto :root
-//  - refreshBeatDurations() updates BEATS' durations in place (timing fields)
-// Size/offset/stagger changes take effect the NEXT time that beat renders —
-// use "Replay current beat" or "Jump to beat" to see it immediately.
 // ============================================================================
 
-// This file is shared by index.html, playground.html, and about.html — most
-// sections below (and the beat-navigation controls, buildDebugPanel) are
-// hero-only concepts (BEATS, goToBeat, play/pause) that don't exist on the
-// other two pages at all, so anything gated on "v1" also has to be gated on
-// NOT being one of them: CONFIG.site.version itself is shared (same
-// localStorage key, same origin) and could easily still say 'v1' from a
-// visit to index.html, even though neither other page loads script.js/
-// code-sketch.js.
+// This file is shared by index.html, playground.html, and about.html — a
+// section can be gated with `showWhen` (see FIELD_SECTIONS, below) to only
+// render on the page(s) it actually applies to.
 const isPlaygroundPage = document.body.classList.contains('playground-page');
 const isAboutPage = document.body.classList.contains('about-page');
 const isCaseStudyPage = document.body.classList.contains('case-study-page');
@@ -35,34 +27,10 @@ function setPath(obj, path, value) {
 
 // ---- Field schema: every tunable number/toggle, grouped by section ----
 // type: 'range' (default), 'checkbox', or 'bezier'
-// A section can carry `showWhen: 'v1'` to only render while CONFIG.site.
-// version is that value (checked in buildDebugPanel, below) — everything
-// below is version 1's own tuning, archived as-is behind that switch.
-// Sections with no `showWhen` (Theme color, Code chapter, Featured Work,
-// and this one) apply to both versions, so they always render.
+// A section can carry `showWhen: 'index'`/'playground'/'about'/'case-study'
+// to only render on that page (checked in buildDebugPanel, below). A
+// section with no `showWhen` applies everywhere, so it always renders.
 const FIELD_SECTIONS = [
-  {
-    title: 'Landing page version',
-    showWhen: 'index', // meaningless on playground.html — it has no hero/bracket-sequence at all
-    fields: [
-      {
-        path: 'site.version',
-        label: 'Version',
-        type: 'select',
-        options: [
-          { value: 'v1', label: 'Version 1 — bracket sequence' },
-          { value: 'v2', label: 'Version 2 — simplified (code sketch only)' },
-        ],
-        // Switching versions changes which hero is mounted AND which
-        // sections below even apply — both need redoing, not just the
-        // usual save/applyCSSVars/etc that onConfigChanged already does.
-        onChange: () => {
-          applyLandingVersion();
-          buildDebugPanel(); // rebuild so showWhen sections show/hide for the new version
-        },
-      },
-    ],
-  },
   {
     title: 'Theme color',
     fields: [
@@ -72,88 +40,6 @@ const FIELD_SECTIONS = [
         type: 'swatches',
         options: THEME_SWATCHES,
       },
-    ],
-  },
-  {
-    title: 'Global timing',
-    showWhen: 'v1',
-    fields: [
-      { path: 'timing.emptyDuration', label: 'Empty beat duration', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'timing.firstPauseDuration', label: '"..." pause duration', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'timing.introRevealDuration', label: 'Intro-reveal total duration', min: 1000, max: 10000, step: 100, unit: 'ms' },
-      { path: 'timing.chapterPauseDuration', label: 'Chapter pause duration', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'timing.codeSingleDuration', label: 'Code beat duration', min: 500, max: 8000, step: 50, unit: 'ms' },
-      { path: 'timing.collageDuration', label: 'Art beat duration', min: 500, max: 10000, step: 50, unit: 'ms' },
-      // Design (like story, below) has no single duration field of its own
-      // to edit here — its total is the SUM of the 6 fields under "Design
-      // chapter" (cursorStartDelay + growDuration + revealFadeDuration +
-      // holdDuration + closeFadeDuration + closeDuration). This just
-      // displays that live total so it's visible from Global timing too,
-      // without a number here that could drift out of sync with them.
-      // Wrapped in an arrow function (not a bare reference) so this doesn't
-      // resolve computeDesignFrameDuration (script.js) the instant
-      // FIELD_SECTIONS itself is built — that array is constructed in full
-      // on EVERY page this file loads on, including playground.html, which
-      // never loads script.js and has no such function at all.
-      { type: 'readonly', label: 'Design beat total duration', compute: () => computeDesignFrameDuration(), unit: 'ms' },
-    ],
-  },
-  {
-    title: 'Bracket resize',
-    showWhen: 'v1',
-    fields: [
-      { path: 'bracket.gap', label: 'Bracket-to-content gap', min: 0, max: 80, step: 1, unit: 'px' },
-      { path: 'bracket.resizeDuration', label: 'Resize duration', min: 50, max: 1500, step: 10, unit: 'ms' },
-      { path: 'bracket.fadeDuration', label: 'Fade out/in duration', min: 50, max: 1000, step: 10, unit: 'ms' },
-      { path: 'bracket.fadeHold', label: 'Hold before fade-in', min: 0, max: 1500, step: 10, unit: 'ms' },
-      { path: 'bracket.resizeEasing', label: 'Resize easing', type: 'bezier' },
-    ],
-  },
-  {
-    title: 'Typewriter',
-    showWhen: 'v1',
-    fields: [
-      { path: 'typewriter.speedHey', label: 'Speed: "hey,"', min: 5, max: 150, step: 1, unit: 'ms/char' },
-      { path: 'typewriter.speedRest', label: 'Speed: "I\'m chanel f."', min: 5, max: 150, step: 1, unit: 'ms/char' },
-      { path: 'typewriter.pauseAfterHey', label: 'Pause after "hey,"', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'typewriter.pauseBeforeRestructure', label: 'Pause before highlight', min: 0, max: 2000, step: 10, unit: 'ms' },
-    ],
-  },
-  {
-    title: 'Signature reveal',
-    showWhen: 'v1',
-    fields: [
-      { path: 'signature.highlightDelay', label: 'Delay before gray/blue', min: 0, max: 1500, step: 10, unit: 'ms' },
-      { path: 'signature.grayHoldDuration', label: 'Gray hold duration', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'signature.collapseDuration', label: 'Stage 1 duration: "hey, I\'m chanel f." → "c f."', min: 50, max: 2000, step: 10, unit: 'ms' },
-      { path: 'signature.collapseEasing', label: 'Stage 1 easing: "hey, I\'m chanel f." → "c f."', type: 'bezier' },
-      { path: 'signature.holdBeforeStackInsert', label: 'Hold before stack appears', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'signature.slideDuration', label: 'Stage 2 duration: letters/photo slide', min: 50, max: 2000, step: 10, unit: 'ms' },
-      { path: 'signature.slideEasing', label: 'Stage 2 easing: letters/photo slide', type: 'bezier' },
-      { path: 'signature.bracketFollowDuration', label: 'Bracket catch-up speed', min: 50, max: 1000, step: 10, unit: 'ms' },
-      { path: 'signature.bracketFollowEasing', label: 'Bracket catch-up easing', type: 'bezier' },
-      { path: 'signature.size', label: 'Photo stack size', min: 5, max: 50, step: 1, unit: 'vh' },
-      { path: 'signature.letterGap', label: 'Gap: letters ↔ images', min: 0, max: 80, step: 1, unit: 'px' },
-      { path: 'signature.revealStagger', label: 'Time each photo stays up', min: 0, max: 1500, step: 10, unit: 'ms' },
-      { path: 'signature.revealDuration', label: 'Crossfade speed', min: 20, max: 1000, step: 10, unit: 'ms' },
-    ],
-  },
-  {
-    title: 'Design chapter',
-    showWhen: 'v1',
-    fields: [
-      { path: 'designFrame.size', label: 'Frame size', min: 10, max: 60, step: 1, unit: 'vh' },
-      { path: 'designFrame.gap', label: 'Gap: brackets ↔ frame', min: 0, max: 80, step: 1, unit: 'px' },
-      { path: 'designFrame.cursorStartDelay', label: 'Pause before drag starts', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'designFrame.growDuration', label: 'Drag duration', min: 100, max: 3000, step: 10, unit: 'ms' },
-      { path: 'designFrame.growEasing', label: 'Drag easing', type: 'bezier' },
-      { path: 'designFrame.revealFadeDuration', label: 'Reveal fade duration', min: 50, max: 2000, step: 10, unit: 'ms' },
-      { path: 'designFrame.holdDuration', label: 'Video hold duration', min: 500, max: 10000, step: 100, unit: 'ms' },
-      { path: 'designFrame.closeFadeDuration', label: 'Close: video fade-out duration', min: 50, max: 2000, step: 10, unit: 'ms' },
-      { path: 'designFrame.closeDuration', label: 'Close: drag-back duration', min: 100, max: 3000, step: 10, unit: 'ms' },
-      { path: 'designFrame.closeEasing', label: 'Close: drag-back easing', type: 'bezier' },
-      { path: 'designFrame.floatAmplitude', label: 'Idle float: distance', min: 0, max: 40, step: 1, unit: 'px' },
-      { path: 'designFrame.floatDuration', label: 'Idle float: cycle duration', min: 300, max: 5000, step: 50, unit: 'ms' },
     ],
   },
   {
@@ -300,77 +186,10 @@ const FIELD_SECTIONS = [
     ],
   },
   {
-    title: 'Art collage',
-    showWhen: 'v1',
-    fields: [
-      { path: 'collage.startSize.w', label: 'Start width', min: 5, max: 60, step: 1, unit: 'vh' },
-      { path: 'collage.startSize.h', label: 'Start height', min: 5, max: 50, step: 1, unit: 'vh' },
-      { path: 'collage.finalSize.w', label: 'Final width', min: 20, max: 100, step: 1, unit: 'vh' },
-      { path: 'collage.finalSize.h', label: 'Final height', min: 10, max: 60, step: 1, unit: 'vh' },
-      { path: 'collage.bracketGap', label: 'Gap: brackets ↔ collage', min: 0, max: 80, step: 1, unit: 'px' },
-      { path: 'collage.growDuration', label: 'Box grow duration', min: 200, max: 5000, step: 50, unit: 'ms' },
-      { path: 'collage.growEasing', label: 'Grow/spread easing', type: 'bezier' },
-      { path: 'collage.staggerStart', label: 'Stagger: 4th photo starts at', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'collage.staggerStep', label: 'Stagger: step per photo after', min: 0, max: 1000, step: 10, unit: 'ms' },
-      { path: 'collage.opacityDuration', label: 'Photo opacity duration', min: 50, max: 3000, step: 10, unit: 'ms' },
-      { path: 'collage.transformDuration', label: 'Photo move/scale duration', min: 50, max: 4000, step: 10, unit: 'ms' },
-      ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [
-        { path: `collage.photos.${i}.x`, label: `Photo ${i + 1} — X`, min: -300, max: 300, step: 1, unit: 'px' },
-        { path: `collage.photos.${i}.y`, label: `Photo ${i + 1} — Y`, min: -300, max: 300, step: 1, unit: 'px' },
-        { path: `collage.photos.${i}.w`, label: `Photo ${i + 1} — width`, min: 50, max: 320, step: 1, unit: 'px' },
-        { path: `collage.photos.${i}.h`, label: `Photo ${i + 1} — height`, min: 50, max: 320, step: 1, unit: 'px' },
-      ]),
-    ],
-  },
-  {
-    title: 'Story chapter',
-    showWhen: 'v1',
-    fields: [
-      {
-        path: 'story.mode',
-        label: 'Reveal mode',
-        type: 'select',
-        options: [
-          { value: 'letter', label: 'Letter-by-letter' },
-          { value: 'word', label: 'Word-by-word' },
-          { value: 'phrase', label: 'Phrase-by-phrase' },
-        ],
-      },
-      { path: 'story.typeSpeed', label: 'Fallback type speed', min: 5, max: 150, step: 1, unit: 'ms/char' },
-      { path: 'story.pauseAfterComma', label: 'Pause after "," or ":"', min: 0, max: 2000, step: 10, unit: 'ms' },
-      { path: 'story.eraseSpeed', label: 'Erase speed', min: 5, max: 150, step: 1, unit: 'ms/char' },
-      { path: 'story.holdAfterTyped', label: 'Hold after typed', min: 0, max: 3000, step: 50, unit: 'ms' },
-      { path: 'story.pauseBeforeNext', label: 'Pause before next line', min: 0, max: 2000, step: 50, unit: 'ms' },
-      { path: 'story.maxWidth', label: 'Max width (wraps, centered)', min: 200, max: 1000, step: 10, unit: 'px' },
-      // One slider per phrase in STORY_LINES (script.js), generated so new
-      // phrases automatically get a control without touching this file.
-      // Guarded (unlike computeDesignFrameDuration above, this one isn't
-      // behind a lazy arrow — it's a spread, called immediately right here)
-      // since this whole array literal is built on EVERY page this file
-      // loads on, including playground.html, which has no STORY_LINES/
-      // allStoryPhrases at all (script.js isn't loaded there).
-      ...(typeof allStoryPhrases === 'function' ? allStoryPhrases() : []).map((phrase) => ({
-        path: `story.phraseSpeeds.${phrase.id}`,
-        label: `Speed: "${phrase.text.trim()}"`,
-        min: 5,
-        max: 150,
-        step: 1,
-        unit: 'ms/char',
-      })),
-    ],
-  },
-  {
-    title: 'Behavior',
-    showWhen: 'v1',
-    fields: [
-      { path: 'behavior.keyboardNav', label: 'Keyboard arrow-key nav', type: 'checkbox' },
-    ],
-  },
-  {
     // One title/tags/description text field per card in CONFIG.work (config.js)
     // — generated so adding a 5th card there needs no change here. Editing any
     // of these re-renders the Featured Work grid immediately (onConfigChanged
-    // calls renderWorkCards(), same pattern as refreshBeatDurations()).
+    // calls renderWorkCards()).
     title: 'Featured Work',
     showWhen: 'index', // playground.html has no Featured Work section
     fields: [
@@ -419,15 +238,14 @@ const READONLY_FIELD_VIEWS = [];
 
 // Called after ANY field changes, so every dependent system stays in sync.
 // This file is shared by index.html, playground.html, and about.html, which
-// don't load the same set of scripts (index.html has refreshBeatDurations/
-// renderWorkCards from script.js; playground.html has renderPlaygroundGallery
-// from playground.js; about.html has renderAboutPage from about.js) — each
-// call is guarded so this never throws on whichever page doesn't define
-// that particular function.
+// don't load the same set of scripts (index.html has renderWorkCards from
+// script.js; playground.html has renderPlaygroundGallery from playground.js;
+// about.html has renderAboutPage from about.js) — each call is guarded so
+// this never throws on whichever page doesn't define that particular
+// function.
 function onConfigChanged() {
   saveConfig();
   applyConfigToCSSVars();
-  if (typeof refreshBeatDurations === 'function') refreshBeatDurations();
   if (typeof renderWorkCards === 'function') renderWorkCards();
   if (typeof renderPlaygroundGallery === 'function') renderPlaygroundGallery();
   if (typeof renderAboutPage === 'function') renderAboutPage();
@@ -707,105 +525,6 @@ function buildField(field) {
   return row;
 }
 
-// ============================================================================
-// Live edit: drag a collage video to reposition it, drag its corner handle
-// to resize it — writes straight into CONFIG.collage.photos, no need to
-// tweak a slider and replay the beat to see it.
-// ============================================================================
-let collageEditActive = false;
-let collageEditCleanup = [];
-
-function findCollageBeatIndex() {
-  return BEATS.findIndex((b) => b.type === 'collage');
-}
-
-function toggleCollageLiveEdit(button) {
-  collageEditActive = !collageEditActive;
-  if (collageEditActive) {
-    pause();
-    goToBeat(findCollageBeatIndex(), { skipAnimation: true });
-    setupCollageLiveEdit();
-    button.textContent = 'Stop live-editing';
-  } else {
-    teardownCollageLiveEdit();
-    button.textContent = 'Drag to reposition/resize';
-  }
-}
-
-function setupCollageLiveEdit() {
-  const collageEl = document.querySelector('.collage');
-  if (!collageEl) return;
-  collageEl.classList.add('is-editable');
-  Array.from(collageEl.querySelectorAll('.collage-photo-wrap')).forEach((wrap) => {
-    const handle = document.createElement('div');
-    handle.className = 'collage-resize-handle';
-    wrap.appendChild(handle);
-    collageEditCleanup.push(attachCollageDragHandlers(wrap, handle));
-  });
-}
-
-function teardownCollageLiveEdit() {
-  collageEditCleanup.forEach((cleanup) => cleanup());
-  collageEditCleanup = [];
-  const collageEl = document.querySelector('.collage');
-  if (collageEl) collageEl.classList.remove('is-editable');
-}
-
-// Returns a cleanup function that removes all listeners this attached.
-function attachCollageDragHandlers(wrap, handle) {
-  const index = Number(wrap.dataset.index);
-  let mode = null; // 'move' | 'resize'
-  let startX = 0;
-  let startY = 0;
-  let startItem = null;
-
-  function start(e, m) {
-    mode = m;
-    startX = e.clientX;
-    startY = e.clientY;
-    startItem = { ...CONFIG.collage.photos[index] };
-    e.stopPropagation();
-    e.preventDefault();
-  }
-  function onWrapDown(e) {
-    start(e, 'move');
-  }
-  function onHandleDown(e) {
-    start(e, 'resize');
-  }
-  function onMove(e) {
-    if (!mode) return;
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    const item = CONFIG.collage.photos[index];
-    if (mode === 'move') {
-      item.x = Math.round(startItem.x + dx);
-      item.y = Math.round(startItem.y + dy);
-    } else {
-      item.w = Math.max(20, Math.round(startItem.w + dx));
-      item.h = Math.max(20, Math.round(startItem.h + dy));
-    }
-    setCollagePhotoBox(wrap, item);
-    onConfigChanged();
-  }
-  function onUp() {
-    mode = null;
-  }
-
-  wrap.addEventListener('pointerdown', onWrapDown);
-  handle.addEventListener('pointerdown', onHandleDown);
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-
-  return () => {
-    wrap.removeEventListener('pointerdown', onWrapDown);
-    handle.removeEventListener('pointerdown', onHandleDown);
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    handle.remove();
-  };
-}
-
 // ---- Build the whole panel ----
 function buildDebugPanel() {
   const panel = document.getElementById('debugPanel');
@@ -815,63 +534,14 @@ function buildDebugPanel() {
   heading.textContent = 'Animation debug panel';
   panel.appendChild(heading);
 
-  // The beat indicator and beat-navigation controls below are all v1
-  // concepts (BEATS, playing, goToBeat) — version 2 has no beats to show
-  // or jump between, so none of this is built at all while it's active;
-  // playground.html/about.html never have them AT ALL (see isPlaygroundPage/
-  // isAboutPage, above).
-  const showV1Controls = !isPlaygroundPage && !isAboutPage && CONFIG.site.version === 'v1';
-
-  if (showV1Controls) {
-    const beatIndicator = document.createElement('div');
-    beatIndicator.className = 'beat-indicator';
-    panel.appendChild(beatIndicator);
-    function updateIndicator() {
-      const beat = BEATS[currentIndex];
-      beatIndicator.textContent = `Beat ${currentIndex + 1}/${BEATS.length} — ${beat.chapter} / ${beat.type}${playing ? ' ▶' : ' ⏸'}`;
-    }
-    setInterval(updateIndicator, 300);
-  }
-
   const actions = document.createElement('div');
   actions.className = 'debug-actions';
-
-  if (showV1Controls) {
-    const jumpSelect = document.createElement('select');
-    BEATS.forEach((b, i) => {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = `${i + 1}. ${b.chapter}/${b.type}`;
-      jumpSelect.appendChild(opt);
-    });
-    jumpSelect.addEventListener('change', () => {
-      pause();
-      goToBeat(Number(jumpSelect.value));
-    });
-
-    const replayBtn = document.createElement('button');
-    replayBtn.textContent = 'Replay current beat';
-    replayBtn.addEventListener('click', () => {
-      pause();
-      goToBeat(currentIndex);
-    });
-
-    const playBtn = document.createElement('button');
-    playBtn.textContent = 'Play/Pause';
-    playBtn.addEventListener('click', () => (playing ? pause() : play()));
-
-    actions.append(jumpSelect, replayBtn, playBtn);
-  }
 
   const resetBtn = document.createElement('button');
   resetBtn.textContent = 'Reset to defaults';
   resetBtn.addEventListener('click', () => {
     if (!confirm('Reset all animation parameters to their defaults?')) return;
     resetConfig();
-    if (typeof refreshBeatDurations === 'function') refreshBeatDurations();
-    // resetConfig() also resets site.version — make the actual hero match it
-    // again (index.html only; playground.html has no hero/version concept).
-    if (typeof applyLandingVersion === 'function') applyLandingVersion();
     if (typeof renderPlaygroundGallery === 'function') renderPlaygroundGallery();
     if (typeof renderAboutPage === 'function') renderAboutPage();
     buildDebugPanel(); // rebuild controls to reflect reset values
@@ -905,13 +575,10 @@ function buildDebugPanel() {
   panel.appendChild(actions);
 
   FIELD_SECTIONS.forEach((section) => {
-    // showWhen is 'v1' (index.html, and only while that version is active),
-    // 'index' (index.html, either version), 'playground' (playground.html
+    // showWhen is 'index' (index.html only), 'playground' (playground.html
     // only), 'about' (about.html only), or 'case-study' (nyugo.html and any
     // future case study page) — see isPlaygroundPage/isAboutPage/
-    // isCaseStudyPage/showV1Controls above for why both the page AND
-    // CONFIG.site.version matter here.
-    if (section.showWhen === 'v1' && ((isPlaygroundPage || isAboutPage || isCaseStudyPage) || CONFIG.site.version !== 'v1')) return;
+    // isCaseStudyPage, above.
     if (section.showWhen === 'index' && (isPlaygroundPage || isAboutPage || isCaseStudyPage)) return;
     if (section.showWhen === 'playground' && !isPlaygroundPage) return;
     if (section.showWhen === 'about' && !isAboutPage) return;
@@ -920,15 +587,6 @@ function buildDebugPanel() {
     const summary = document.createElement('summary');
     summary.textContent = section.title;
     details.appendChild(summary);
-
-    if (section.title === 'Art collage') {
-      const editBtn = document.createElement('button');
-      editBtn.textContent = collageEditActive ? 'Stop live-editing' : 'Drag to reposition/resize';
-      editBtn.style.margin = '8px 10px';
-      editBtn.addEventListener('click', () => toggleCollageLiveEdit(editBtn));
-      details.appendChild(editBtn);
-      details.open = true; // so the button's effect is visible right away
-    }
 
     section.fields.forEach((field) => details.appendChild(buildField(field)));
     panel.appendChild(details);
@@ -946,9 +604,21 @@ function toggleDebugPanel(force) {
   }
 }
 
-document.getElementById('debugToggle').addEventListener('click', () => toggleDebugPanel());
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'd' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
-    toggleDebugPanel();
-  }
-});
+// This panel is a build-time tuning tool, not something a site visitor
+// should ever see or reach — only wire it up (and keep its gear icon in
+// the DOM at all) on localhost. On the real deployed site (chanelfeng.com,
+// the Cloudflare Workers preview URL, etc.) the button and panel are
+// removed outright, so there's nothing to click or stumble onto with "d".
+const isLocalDev = ['localhost', '127.0.0.1'].includes(location.hostname) || location.hostname.endsWith('.localhost');
+
+if (isLocalDev) {
+  document.getElementById('debugToggle').addEventListener('click', () => toggleDebugPanel());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'd' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+      toggleDebugPanel();
+    }
+  });
+} else {
+  document.getElementById('debugToggle').remove();
+  document.getElementById('debugPanel').remove();
+}

@@ -464,14 +464,10 @@ function createCodeSketch(container, initialParams) {
   };
 }
 
-// The FIRST applyLandingVersion() call (script.js) has to wait until here,
-// not run from script.js's own boot section, since on a page that loads
-// straight into version 2 (CONFIG.site.version, config.js) it calls
-// mountV2CodeSketch() — which needs createCodeSketch, defined above in
-// THIS file. Calling it from script.js's boot section hit this before
-// code-sketch.js had loaded at all: CONFIG.site.version was already 'v2'
-// from localStorage, mountV2CodeSketch() ran immediately, and
-// createCodeSketch was still undefined — a ReferenceError that silently
-// killed the rest of script.js's boot code, which is why the sketch never
-// appeared on a hard refresh straight into v2.
-applyLandingVersion();
+// The FIRST mountV2CodeSketch() call (script.js) has to wait until here, not
+// run from script.js's own boot section — it needs createCodeSketch,
+// defined above in THIS file, which loads AFTER script.js. Calling it from
+// script.js's boot section would hit this before code-sketch.js had loaded
+// at all, a ReferenceError that would silently kill the rest of script.js's
+// boot code.
+mountV2CodeSketch();

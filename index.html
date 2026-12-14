@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@100;200;300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=109" />
+  <link rel="stylesheet" href="style.css?v=110" />
   <link rel="stylesheet" href="debug-panel.css?v=5" />
 </head>
 <body>
@@ -36,47 +36,22 @@
   <!-- ===== HERO ===== -->
   <main class="hero">
 
-    <!-- Center: either hero (see CONFIG.site.version, applyLandingVersion()
-         in script.js). Version 1, below, is the original bracket sequence —
-         archived here exactly as it was. Version 2 has no markup of its own
-         here: script.js builds and mounts just the code sketch + its two
-         sliders into .hero-center directly when that version is active. -->
-    <div class="hero-center">
-      <div class="hero-center-v1" id="heroCenterV1">
-        <div class="bracket" id="bracket">
-          <span class="bracket-char bracket-open">(</span>
-          <!-- content gets swapped by script.js; width is animated on the wrapper -->
-          <div class="bracket-content-wrap" id="bracketContentWrap">
-            <div class="bracket-content" id="bracketContent"></div>
-          </div>
-          <span class="bracket-char bracket-close">)</span>
-        </div>
+    <!-- Center: script.js builds and mounts the code sketch + its two
+         sliders into .hero-center directly (mountV2CodeSketch). -->
+    <div class="hero-center"></div>
 
-        <!-- Chapter dots + play/pause, sits under the brackets -->
-        <div class="bracket-controls">
-          <div class="chapter-dots" id="chapterDots">
-            <!-- dots injected by script.js, one per chapter -->
-          </div>
-          <button class="play-toggle" id="playToggle" aria-label="Pause autoplay">
-            <span class="icon-pause"><span></span><span></span></span>
-            <span class="icon-play"></span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom-left: big name + intro line with underlined nav-words -->
+    <!-- Bottom-left: big name + intro line -->
     <div class="hero-bottom">
-      <h1 class="hero-name chapter-trigger" data-chapter="intro">chanel f.</h1>
+      <h1 class="hero-name">chanel f.</h1>
       <p class="hero-intro">
         I'm a
-        <span class="underline-word chapter-trigger" data-chapter="design">product designer</span>
+        <span class="underline-word">product designer</span>
         who
-        <span class="underline-word chapter-trigger" data-chapter="code">codes</span>,
+        <span class="underline-word">codes</span>,
         makes
-        <span class="underline-word chapter-trigger" data-chapter="art">art</span>,
+        <span class="underline-word">art</span>,
         and tells
-        <span class="underline-word chapter-trigger" data-chapter="story">stories</span>.
+        <span class="underline-word">stories</span>.
       </p>
     </div>
 
@@ -139,12 +114,12 @@
        with this page's own setup()/draw()/mousePressed()/keyPressed(). -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js"></script>
 
-  <script src="config.js?v=62"></script>
+  <script src="config.js?v=63"></script>
   <script src="footer-spring.js?v=1"></script>
   <script src="header-scroll.js?v=1"></script>
-  <script src="script.js?v=80"></script>
-  <script src="code-sketch.js?v=24"></script>
+  <script src="script.js?v=81"></script>
+  <script src="code-sketch.js?v=25"></script>
   <script src="bake-config.js?v=1"></script>
-  <script src="debug-panel.js?v=44"></script>
+  <script src="debug-panel.js?v=45"></script>
 </body>
 </html>

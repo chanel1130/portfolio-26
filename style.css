@@ -178,8 +178,7 @@ a {
      and centered, so clipping here would cut the code-sketch ball off
      well before the actual edge of the screen. Per feedback its draggable
      area should reach the full screen, not just this column, so nothing
-     in the hero bounds it horizontally; only .allow-code-sketch-overflow
-     (below) and the lack of any clip above it make that possible. */
+     in the hero bounds it horizontally. */
 }
 
 @media (max-width: 1280px) {
@@ -189,10 +188,7 @@ a {
   }
 }
 
-/* Center area: just the bracket now — the dots/play controls moved to a
-   fixed position (below) so they never get pushed off-screen by tall
-   content, and the bracket gets the freed-up vertical space on every
-   chapter, not just the code one. */
+/* Center area: just the live code sketch. */
 .hero-center {
   flex: 1;
   display: flex;
@@ -200,372 +196,27 @@ a {
   justify-content: center;
 }
 
-/* Version 2's hero center (CONFIG.site.version) — mountV2CodeSketch() in
-   script.js builds and appends this directly into .hero-center; it's just
-   a plain wrapper around the same .code-sketch-outer structure the v1 code
-   chapter uses, so none of that CSS needs duplicating here. overflow is
-   permanently visible, not toggled like .allow-code-sketch-overflow — v2's
-   sketch is always on screen, with no resize animation to clip during, so
-   there's no "only while this beat is active" window to turn it on for. */
+/* mountV2CodeSketch() (script.js) builds and appends this directly into
+   .hero-center — overflow stays visible since the sketch's ball can be
+   dragged outside its own small crop box and shouldn't be clipped. */
 .hero-center-v2 {
   overflow: visible;
 }
 
-/* ===== BRACKET COMPONENT =====
-   "(" and ")" never change size — only the content between them does.
-   align-items: center on the row keeps everything vertically centered
-   even when the content gets tall (an image) or wide (a sentence). */
-.bracket {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--cfg-bracket-gap, 16px); /* breathing room between "(" / content / ")" */
-  font-family: 'Instrument Sans', Arial, sans-serif;
-  font-weight: 500; /* Instrument Sans Medium, per Figma */
-  font-size: 48px;
-  letter-spacing: -0.06em;
-  color: #000;
-}
-
-.bracket-char {
-  flex-shrink: 0;
-}
-
-/* This is the piece whose WIDTH we animate in script.js. overflow:hidden
-   clips the content while it's resizing so it doesn't spill past the parens. */
-.bracket-content-wrap {
-  /* clip horizontally only (that's the resize animation); height is NOT
-     fixed — it sizes to whatever the current beat's content needs. A
-     fixed height here was silently clipping any beat taller than it
-     (this is what was capping the code sketch no matter how big
-     CONFIG.codeSingle.size was set). */
-  overflow-x: hidden;
-  overflow-y: visible;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Without this, a flex item whose content WRAPS (the story chapter's
-     text) gets silently shrunk way below the width we set in JS, even
-     with plenty of room in the row — a flex-basis/transition quirk.
-     flex-shrink:0 makes the JS-set width always win. */
-  flex-shrink: 0;
-  transition: width var(--cfg-resize-duration, 400ms) var(--cfg-resize-easing, cubic-bezier(0.34, 1.56, 0.64, 1));
-}
-
-/* While the code-sketch beat is active (toggled in mountCodeSketch/
-   destroyActiveCodeSketch in script.js): let the ball be dragged out past
-   the crop box without clipping against this wrap's edge, same reasoning
-   as .code-sketch's own missing overflow:hidden above. Every OTHER beat
-   keeps the normal overflow-x:hidden clip for its resize animation. */
-.bracket-content-wrap.allow-code-sketch-overflow {
-  overflow: visible;
-}
-
-/* Same idea, for the signature reveal's stack-insert step (toggled in
-   runStackInsert/script.js): the stack is inserted at its real, final
-   size immediately (FLIP) while the wrap's width is still catching up
-   to it over bracketFollowDuration — without this, the clip would cut
-   into the stack/"f." for that whole catch-up window. Removed again
-   once the wrap's resize finishes. */
-.bracket-content-wrap.allow-signature-grow-overflow {
-  overflow: visible;
-}
-
-/* Same idea, for the design chapter's drawn frame (toggled in
-   mountDesignFrame/script.js): the cursor's name tag trails to the right
-   of the arrow tip, which sits exactly on the box's own right edge once
-   the drag finishes — without this it'd get clipped there. Removed again
-   by destroyActiveDesignFrame once the beat ends. */
-.bracket-content-wrap.allow-design-frame-overflow {
-  overflow: visible;
-}
-
-/* The actual swappable content. Opacity is what fades in/out between beats;
-   the wrap above handles the resize. */
-.bracket-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  white-space: nowrap;
-  opacity: 1;
-  transition: opacity var(--cfg-fade-duration, 150ms) ease;
-}
-
-.bracket-content.is-hidden {
-  opacity: 0;
-}
-
-/* "c" and "f." start black (typed like any other letter) and turn the
-   theme color once the signature reveal highlights them. */
-.signature-letter {
-  color: #000;
-  transition: color 400ms ease;
-}
-
-.signature-letter.is-colored {
-  color: var(--cfg-theme-color, #ff2e8a);
-}
-
-/* Centered flex row from the start (not just after restructuring) — if
-   plain typed text used normal inline/baseline flow and only switched to
-   flex-centering once split into "c" / image / "f." spans, the glyphs would
-   visibly hop a pixel or two the moment that switch happened (baseline
-   alignment and flex centering don't land in quite the same spot). Starting
-   here avoids that alignment change entirely, so there's nothing to jump. */
-.bracket-text {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* ===== bracket content: typewriter text ===== */
-.bracket-text .typing-cursor {
-  display: inline-block;
-  width: 2px;
-  margin-left: 2px;
-  background: currentColor;
-  animation: blink 0.8s step-end infinite;
-}
-
-@keyframes blink {
-  50% { opacity: 0; }
-}
-
-/* ===== bracket content: the story chapter's typed lines =====
-   Each story is pre-broken into fixed lines matching Figma exactly (see
-   STORY_LINES in script.js) — not CSS auto-wrap, so .story-line is just a
-   plain centered block per line; nothing here needs to wrap on its own. */
-.bracket-text.is-story {
-  display: inline-block;
-  text-align: center;
-}
-
-.story-line {
-  white-space: nowrap;
-}
-
-/* Specific phrases called out in each micro-story (see STORY_HIGHLIGHTS,
-   script.js), colored to match everything else using the theme color. */
-.story-highlight {
-  color: var(--cfg-theme-color, #ff2e8a);
-}
-
-/* The "hey, I'm " and "hanel" chunks of the signature reveal: they turn
-   gray, then disappear as "c" and "f." settle next to the image. Per
-   feedback, that disappearance should be direct — not a slow fade synced
-   to the (much longer) bracket collapse — but a truly INSTANT opacity
-   snap (no transition at all) reads as a visual glitch/pop rather than a
-   clean disappearance. A short, fixed, fast transition is the middle
-   ground: quick enough to read as "disappearing", not a graceful fade,
-   but long enough (1-2 frames) that it isn't a jarring instant cut. It's
-   intentionally NOT tied to --cfg-sig-collapse-duration — that governs
-   the (much slower) width collapse, a separate motion. */
-.sig-fade {
-  display: inline-block;
-  white-space: pre;
-  overflow: hidden;
-  max-width: 240px;
-  /* no vertical-align override here either — see .signature-letter above */
-  color: #000;
-  opacity: 1;
-  transition: color 300ms ease,
-    opacity 90ms ease-out,
-    max-width var(--cfg-sig-collapse-duration, 450ms) var(--cfg-sig-collapse-easing, ease);
-}
-
-/* stage 1: de-emphasize (turns gray) — same moment "c"/"f." turn blue */
-.sig-fade.is-fading {
-  color: #b0b0b0;
-}
-
-/* stage 2 (later): actually fades and collapses away */
-.sig-fade.is-collapsed {
-  opacity: 0;
-  max-width: 0;
-}
-
-/* ===== bracket content: the signature-reveal photo stack =====
-   Same-size photos in the same spot, cross-fading one to the next.
-   Positioned absolutely within a relative box so they can overlap, with
-   margin so they don't crowd neighboring text. */
-.image-stack {
-  position: relative;
-  display: inline-block;
-  vertical-align: middle; /* otherwise baseline alignment sinks small text to its bottom edge */
-  height: var(--cfg-sig-size, 20vh);
-  aspect-ratio: 4 / 5;
-  margin: 0 var(--cfg-sig-letter-gap, 20px);
-}
-
-.stacked-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transform: translate(var(--tx, 0), var(--ty, 0)) scale(0.96);
-  transition: opacity var(--cfg-sig-reveal-duration, 800ms) ease,
-    transform var(--cfg-sig-reveal-duration, 800ms) ease;
-}
-
-.stacked-photo.is-visible {
-  opacity: 1;
-  transform: translate(var(--tx, 0), var(--ty, 0)) scale(1);
-}
-
-/* ===== bracket content: the design chapter's Figma-style frame draw =====
-   A fixed-size box (sized/positioned, never animated itself) holds the
-   rectangle that actually grows, plus the cursor+tag that rides along with
-   it. See mountDesignFrame in script.js for the drag/reveal sequence —
-   every duration/easing there is config-driven, so the width/height/opacity
-   transitions are all set inline from JS, not fixed values a CSS rule could
-   hold; this stylesheet only owns each element's STATE (sizes, colors,
-   starting values), not its transitions. */
-.design-frame-box {
-  position: relative;
-  display: inline-block;
-  vertical-align: middle;
-  height: var(--cfg-design-size, 28vh);
-  aspect-ratio: 16 / 9; /* matches design-video.mp4 */
-  margin: 0 var(--cfg-design-gap, 20px);
-}
-
-/* Starts at zero size, anchored to the box's top-left corner, and grows to
-   fill it (width/height, animated from JS) — exactly what a Figma "drag out
-   a frame" gesture looks like. Deliberately NOT overflow:hidden: the video
-   inside is already sized to 100% of this rect's CURRENT (animating) size,
-   so it never exceeds these bounds on its own — staying invisible (opacity
-   0) the whole time this is happening is what actually keeps the frame
-   blank while being dragged, not clipping. Leaving overflow visible instead
-   lets the corner handles (below) straddle the edge, centered exactly ON
-   the corner, the way Figma's own look. */
-.design-frame-rect {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  background: #fff;
-  border: 1px solid #18a0fb; /* Figma's own selection blue, not the site's brand blue */
-  box-sizing: border-box;
-}
-
-.design-frame-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-}
-
-/* Small white squares outlined in Figma blue, straddling all 4 of the
-   rect's corners. The two on the growing edges (tr/br) are positioned as a
-   % of the RECT's own current size, so they ride along with its
-   width/height transition automatically — no JS needed to keep them
-   synced with the growing corners. */
-.design-frame-handle {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  background: #fff;
-  border: 1.5px solid #18a0fb;
-  box-sizing: border-box;
-}
-
-.design-frame-handle-tl {
-  top: 0;
-  left: 0;
-  transform: translate(-50%, -50%);
-}
-
-.design-frame-handle-tr {
-  top: 0;
-  left: 100%;
-  transform: translate(-50%, -50%);
-}
-
-.design-frame-handle-bl {
-  top: 100%;
-  left: 0;
-  transform: translate(-50%, -50%);
-}
-
-.design-frame-handle-br {
-  top: 100%;
-  left: 100%;
-  transform: translate(-50%, -50%);
-}
-
-/* The cursor + its name tag, together so the tag rides along with the
-   cursor's movement for free. Positioned at the box's top-left corner and
-   translated toward the bottom-right as the frame is dragged out — overflow
-   stays visible on the BOX (not the rect) so the glyph/tag are never
-   clipped mid-drag. */
-.design-frame-cursor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* Idle float, added once the drag finishes (mountDesignFrame) — a separate
-   element from .design-frame-cursor itself because a running CSS animation
-   overrides an element's OWN inline `transform` for as long as it plays;
-   putting the bob here instead means it composes with (rather than
-   fighting) the position mountDesignFrame sets on the parent. */
-.design-frame-cursor-float.is-floating {
-  animation: design-frame-cursor-float var(--cfg-design-float-duration, 1600ms) ease-in-out infinite;
-}
-
-@keyframes design-frame-cursor-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(var(--cfg-design-float-amplitude, 14px)); }
-}
-
-.design-frame-cursor-arrow {
-  display: block;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
-}
-
-.design-frame-cursor-tag {
-  position: absolute;
-  top: 24px; /* 2px up from the original 26px, per feedback */
-  left: 18px; /* 4px right from the original 14px, per feedback */
-  white-space: nowrap;
-  background: var(--cfg-theme-color, #ff2e8a); /* matches the cursor arrow's fill */
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  /* .bracket (an ancestor) sets letter-spacing: -0.06em at its OWN 48px
-     font-size — that resolves to -2.88px, and because letter-spacing
-     inherits as an already-resolved px value (not re-read as -0.06em at
-     THIS element's much smaller font-size), every descendant inherits that
-     same -2.88px regardless of its own size, overlapping the letters here.
-     Reset it. */
-  letter-spacing: normal;
-  padding: 8px 18px;
-  border-radius: 999px;
-}
-
-/* ===== bracket content: the live code sketch =====
-   The wrap's height tracks the same --cfg-code-size the old static image
-   used; its width follows via aspect-ratio — matching CODE_SKETCH_CROP in
+/* ===== the live code sketch =====
+   The wrap's height tracks --cfg-code-size; its width follows via
+   aspect-ratio — matching CODE_SKETCH_CROP in
    code-sketch.js (the tight window around the sim, not the whole empty
-   canvas), so the bracket measures a correct width immediately. wrap
-   clips (overflow:hidden) the oversized, scaled canvas holder down to
-   just that window — see mountCodeSketch() in script.js. */
+   canvas), so the sketch box measures a correct size immediately. */
 .code-sketch {
   position: relative;
   height: var(--cfg-code-size, 45vh);
   aspect-ratio: 20 / 23; /* CODE_SKETCH_CROP's 400x460 */
   /* No overflow:hidden here on purpose — per feedback, dragging the ball
      should be able to leave this small crop box without visibly clipping
-     against its edge. script.js toggles `allow-code-sketch-overflow` on
-     the bracket wrap (below) to open up the rest of the hero the same
-     way; nothing else bounds this box, so the draggable area ends up
-     being the whole hero section instead of just this tight window. */
+     against its edge; .hero-center-v2 (above) keeps the rest of the hero
+     open too, so the draggable area ends up being the whole hero section
+     instead of just this tight window. */
   opacity: 0;
   transform: scale(var(--cfg-code-start-scale, 0.85));
   transition: opacity var(--cfg-code-duration, 500ms) ease, transform var(--cfg-code-duration, 500ms) ease;
@@ -578,7 +229,7 @@ a {
 
 .code-sketch-canvas-holder {
   position: absolute;
-  /* top/left are set in JS (mountCodeSketch) to shift the crop into view */
+  /* top/left are set in JS (mountV2CodeSketch) to shift the crop into view */
   transform-origin: top left;
   /* The canvas is much bigger than the visible crop window (drag margin —
      see CODE_SKETCH_DRAG_MARGIN, code-sketch.js), so it sprawls invisibly
@@ -598,9 +249,8 @@ a {
    Figma reference, instead of the browser's default slider chrome. Scaled
    independently from the sketch itself (~1.3x their original size, per
    feedback — 1.8x was too big). Fixed to the viewport (not the sketch
-   box) — same reasoning as .bracket-controls: a tall sketch box would
-   otherwise carry these off the bottom of the screen along with it.
-   Raised up from the very bottom edge, per feedback. */
+   box), so a tall sketch box can't carry these off the bottom of the
+   screen along with it. Raised up from the very bottom edge, per feedback. */
 .code-sketch-controls {
   position: fixed;
   /* Aligned with .hero-bottom's own row (same 56px bottom padding .hero
@@ -617,8 +267,9 @@ a {
   transition: opacity 200ms ease;
 }
 
-/* Same rule as .bracket-controls (see its comment) — these sliders are
-   fixed to the viewport too, so they need to disappear on scroll as well. */
+/* These sliders are fixed to the viewport, so they need to disappear on
+   scroll (see updateFixedControlsVisibility, script.js) — otherwise
+   they'd float over Featured Work/the footer once the page scrolls. */
 .code-sketch-controls.is-hidden {
   opacity: 0;
   pointer-events: none;
@@ -697,159 +348,6 @@ a {
   padding: 4px 22px 4px 10px;
 }
 
-/* ===== bracket content: art collage =====
-   One continuous motion (see animateCollage in script.js): the box starts
-   small and grows to full size the instant this beat appears, while the 3
-   images closest to center start easing out right away and the other 4
-   start a little later — no resting pause anywhere in between. */
-.collage {
-  position: relative;
-  /* collage has its OWN distance-to-brackets, independent of the shared
-     .bracket gap — this margin makes up the difference between the two */
-  margin: 0 calc(var(--cfg-collage-bracket-gap, 16px) - var(--cfg-bracket-gap, 16px));
-  transition: width var(--cfg-collage-grow-duration, 2400ms) var(--cfg-collage-grow-easing, cubic-bezier(0.16, 1, 0.3, 1)),
-    height var(--cfg-collage-grow-duration, 2400ms) var(--cfg-collage-grow-easing, cubic-bezier(0.16, 1, 0.3, 1));
-}
-
-/* The wrapper carries position/size/opacity — a plain div, not the video
-   itself, so a resize handle can be overlaid on top of it (children of a
-   <video> don't render; see the live-edit tools in debug-panel.js). */
-.collage-photo-wrap {
-  position: absolute;
-  opacity: 0;
-  /* starts at the collage's center, tiny */
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.2);
-  transition: opacity var(--cfg-collage-opacity-duration, 900ms) ease,
-    transform var(--cfg-collage-transform-duration, 2000ms) var(--cfg-collage-grow-easing, cubic-bezier(0.16, 1, 0.3, 1));
-}
-
-.collage-photo-wrap.is-visible {
-  opacity: 1;
-  transform: var(--final-transform);
-}
-
-.collage-photo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-/* ---- live-edit mode: drag to reposition, drag the handle to resize ---- */
-.collage.is-editable .collage-photo-wrap {
-  cursor: move;
-  outline: 1px dashed rgba(3, 64, 162, 0.6);
-  outline-offset: 2px;
-}
-
-.collage-resize-handle {
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  width: 12px;
-  height: 12px;
-  background: #0340a2;
-  border: 1px solid #fff;
-  border-radius: 2px;
-  cursor: nwse-resize;
-}
-
-/* ===== BRACKET CONTROLS: chapter dots + play/pause =====
-   Fixed to the viewport bottom — same spot on every chapter, regardless
-   of how tall that beat's content is, so it's never pushed off-screen. */
-.bracket-controls {
-  position: fixed;
-  bottom: 56px; /* matches .hero's own bottom padding — level with the intro text's row */
-  left: 50%;
-  transform: translateX(-50%); /* stays horizontally centered */
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  z-index: 10;
-  transition: opacity 200ms ease;
-}
-
-/* Fixed positioning only makes sense while the hero (the bracket sequence
-   itself) is on screen — now that the page scrolls past it into Featured
-   Work/the footer, it would otherwise float over that content forever.
-   Toggled by an IntersectionObserver on .hero in script.js. */
-.bracket-controls.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.chapter-dots {
-  display: flex;
-  gap: 10px;
-}
-
-/* Each dot fills clockwise as its chapter plays, via the --progress
-   custom property animated in script.js (0 to 1). */
-.chapter-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: conic-gradient(#000 calc(var(--progress, 0) * 360deg), #ddd 0deg);
-  cursor: pointer;
-  padding: 0;
-  border: none;
-}
-
-.chapter-dot.is-upcoming {
-  background: #ddd;
-}
-
-.play-toggle {
-  width: 20px;
-  height: 20px;
-  border: none;
-  background: none;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.7;
-}
-
-.play-toggle:hover {
-  opacity: 1;
-}
-
-/* Both icons are drawn in CSS so they match in weight/color exactly —
-   two bars for pause, a filled triangle for play, same black fill. */
-.icon-pause {
-  display: none;
-  gap: 3px;
-}
-
-.icon-pause span {
-  width: 3px;
-  height: 14px;
-  background: #000;
-}
-
-.icon-play {
-  display: none;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 7px 0 7px 12px;
-  border-color: transparent transparent transparent #000;
-}
-
-.play-toggle.is-playing .icon-pause {
-  display: flex;
-}
-
-.play-toggle:not(.is-playing) .icon-play {
-  display: block;
-}
-
 /* Bottom-left name + intro line */
 .hero-bottom {
   max-width: 372px; /* matches the Figma text frame width */
@@ -858,9 +356,8 @@ a {
 .hero-name {
   /* inline-block, not the default block, so this <h1>'s box hugs the
      actual text ("chanel f.") instead of stretching to .hero-bottom's
-     full 372px width — it's also a .chapter-trigger, and a hover target
-     that wide meant hovering empty space well past the letters still
-     counted as hovering the name. */
+     full 372px width — a hover target that wide would mean hovering
+     empty space well past the letters still counted as hovering the name. */
   display: inline-block;
   font-size: 48px;
   font-weight: 600; /* Instrument Sans SemiBold */
@@ -877,61 +374,11 @@ a {
   letter-spacing: 0; /* per feedback — no tracking, unlike the name */
 }
 
-/* Underlined words double as nav into the bracket chapters later. */
-.underline-word {
-  text-decoration: underline;
-  text-decoration-skip-ink: none; /* keeps the line unbroken under descenders, per Figma */
-  cursor: pointer;
-  transition: opacity 200ms ease;
-}
-
-.underline-word:hover {
-  opacity: 0.6;
-}
-
-/* Any word (or the name) that can jump the bracket sequence to a chapter.
-   Hovering (not clicking) jumps — turns blue while hovered, default color
-   otherwise, even while that chapter is the one currently playing. */
-.chapter-trigger {
-  cursor: pointer;
-  transition: opacity 200ms ease, color 200ms ease;
-}
-
-.chapter-trigger:hover {
-  opacity: 1; /* overrides .underline-word's dim-on-hover */
+/* "chanel f." turns the theme color on hover — nothing else about the
+   intro text is interactive (no underline, no nav, no dimming). */
+.hero-name:hover {
   color: var(--cfg-theme-color, #ff2e8a);
-}
-
-/* Version 2 (CONFIG.site.version, applyLandingVersion() in script.js):
-   same title/intro text, but plain — no underline, no hover dim, no
-   pointer cursor hinting it's clickable (there's no bracket sequence to
-   jump to anymore — clicking/hovering these already no-ops in v2, see
-   jumpToChapter in script.js). Higher specificity than .chapter-trigger/
-   .underline-word's own rules above (two classes vs one), so this wins
-   over them without touching those rules — v1 keeps behaving exactly as
-   it always did. */
-body.landing-v2 .underline-word {
-  text-decoration: none;
-}
-
-body.landing-v2 .chapter-trigger {
-  cursor: default;
-}
-
-body.landing-v2 .chapter-trigger:hover {
-  opacity: 1;
-  color: inherit;
-}
-
-/* ...except "chanel f." itself: per feedback, that ONE word still turns
-   the theme color on hover (nothing else — no underline, no jump, no
-   dimming), reusing .chapter-trigger's own `transition` above rather than
-   redeclaring it, so the color eases in/out the same way it always has.
-   Same specificity as body.landing-v2 .chapter-trigger:hover above (both
-   are .hero-name's own class list), so this has to come AFTER it in the
-   stylesheet to win — source order is the only thing breaking the tie. */
-body.landing-v2 .hero-name:hover {
-  color: var(--cfg-theme-color, #ff2e8a);
+  transition: color 200ms ease;
 }
 
 /* ===== FEATURED WORK =====
@@ -1396,9 +843,7 @@ body.landing-v2 .hero-name:hover {
   color: #000;
 }
 
-/* Same blinking-bar cursor as the landing page's own typewriter
-   (.bracket-text .typing-cursor, style.css) — @keyframes blink is already
-   global, just reused here. */
+/* Blinking-bar cursor for the heading's own typewriter effect. */
 .about-heading .typing-cursor {
   display: inline-block;
   width: 2px;
@@ -1407,6 +852,10 @@ body.landing-v2 .hero-name:hover {
   vertical-align: middle;
   background: currentColor;
   animation: blink 0.8s step-end infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
 }
 
 /* Photo + paragraph, bottom-aligned per Figma (align-items: flex-end does

@@ -1,11 +1,11 @@
 // ============================================================================
-// Every tunable number in the bracket animation lives here, in one place,
-// so the debug panel (debug-panel.js) can read and rewrite them without
-// touching the logic in script.js. script.js reads CONFIG.* instead of
-// hardcoded literals.
+// Every tunable number on the site lives here, in one place, so the debug
+// panel (debug-panel.js) can read and rewrite them without touching the
+// logic in script.js/about.js/playground.js. Those files read CONFIG.*
+// instead of hardcoded literals.
 //
 // Two kinds of values:
-//  - plain numbers/strings read directly by script.js when it builds beats
+//  - plain numbers/strings read directly by those scripts
 //  - values pushed onto CSS custom properties (applyConfigToCSSVars) so the
 //    *CSS* transitions in style.css (durations, easings, sizes) stay in
 //    sync too, without string-replacing the stylesheet.
@@ -22,32 +22,11 @@ const DEFAULT_CONFIG = {
     color: '#ff2e8a', // hot pink — picked first
   },
 
-  // Which landing-page hero to show — switchable live from the very first
-  // section of the debug panel (see applyLandingVersion() in script.js).
-  // 'v1' is the original bracket sequence, archived here exactly as it
-  // was — every other section below still tunes it. 'v2' is a new,
-  // simplified hero: the same title/intro text (no hover/click), and just
-  // the code chapter's live sketch + its two sliders in the center,
-  // nothing else — see mountV2CodeSketch() in script.js.
-  site: {
-    version: 'v2', // 'v2' is now the default, per feedback
-  },
-
+  // about.html's heading typewriter (playAboutHeadingTypewriter, about.js):
+  // "…" holds for a beat, "hey," types in, pauses, then the rest of the
+  // sentence types in.
   timing: {
-    emptyDuration: 220, // beat 1: blank brackets
-    firstPauseDuration: 650, // beat 2: the one "..." moment
-    introRevealDuration: 6000, // beats 3-6: hey -> full sentence -> highlight -> signature
-    chapterPauseDuration: 550, // the empty "( )" before design/code/art
-    codeSingleDuration: 2600,
-    collageDuration: 6600,
-  },
-
-  bracket: {
-    gap: 15, // px, between "(" / content / ")" — applies to every beat
-    resizeDuration: 600, // ms, the wrap's width transition
-    resizeEasing: [0, {}, {}, {}], // springy overshoot
-    fadeDuration: 110, // ms, the opacity transition (same for in and out)
-    fadeHold: 400, // ms, JS wait between the content swap and the fade-in starting
+    firstPauseDuration: 650, // ms, the "..." hold before typing starts
   },
 
   typewriter: {
@@ -55,54 +34,6 @@ const DEFAULT_CONFIG = {
     speedRest: 32, // ms per character, typing " I'm chanel f."
     pauseAfterHey: 550, // ms, pause after the comma before continuing
     pauseBeforeRestructure: 500, // ms, pause after typing finishes
-  },
-
-  signature: {
-    highlightDelay: 130, // ms after restructuring before c/f turn blue + rest turns gray
-    grayHoldDuration: 500, // ms the gray state holds before collapsing
-    collapseDuration: 650, // ms, CSS max-width/opacity transition on the fading text ("hey, I'm chanel f." -> "c f.")
-    // Monotonic ease-out — NOT a back/overshoot curve. An overshoot curve
-    // briefly animates PAST the target before settling (e.g. shrinking to
-    // narrower than the final width, then bouncing back out). For a width
-    // transition that's exactly where "c"/"f." live right at the edge, so
-    // any overshoot = a visible clip of the letter for a frame.
-    collapseEasing: [{}, {}, {}, {}],
-    holdBeforeStackInsert: 150, // ms pause after the bracket settles from the collapse before the stack appears
-    slideDuration: 910, // ms, stage 2: "c f." -> stack reveal (the photo FLIP-slide/crossfade only — the bracket itself uses bracketFollowDuration, below, so it doesn't lag behind)
-    slideEasing: [0, {}, {}, {}], // stage 2's bezier — drives the letter slide + photo crossfade
-    bracketFollowDuration: 280, // ms — how fast the BRACKET itself snaps to fit once content has already changed size (after the text collapses, and after the stack is inserted). Kept short and separate from collapseDuration/slideDuration so the bracket reads as quickly chasing the content instead of slowly trailing it.
-    bracketFollowEasing: [{}, {}, {}, {}], // fast + monotonic, same no-overshoot reasoning as collapseEasing above
-    size: 25, // vh, the photo stack's height (aspect ratio 4:5)
-    letterGap: 32, // px, margin on each side of the stack (space from "c" / "f.")
-    offsets: [
-      { tx: -22, ty: 16 },
-      { tx: 18, ty: -16 },
-      { tx: 0, ty: 0 },
-    ],
-    revealStagger: 710, // ms between each photo appearing
-    revealDuration: 60, // ms, the crossfade speed between photos — kept fast
-  },
-
-  // The design chapter: mimics drawing a frame in Figma. A cursor (+ name
-  // tag) drags a corner from the box's top-left out to its bottom-right,
-  // growing a blank, bordered rectangle as it goes; once it's fully drawn,
-  // the video fades in to fill it and the cursor/tag start an idle float.
-  // Near the end, it closes the same way it opened, in reverse (原路返回):
-  // the video fades out, then the drag retraces itself back to nothing.
-  // See mountDesignFrame in script.js.
-  designFrame: {
-    size: 28, // vh, height (aspect ratio matches design-video.mp4, ~16:9)
-    gap: 20, // px, margin on each side (space from brackets)
-    cursorStartDelay: 300, // ms the cursor sits still before it starts dragging
-    growDuration: 900, // ms, the drag out — frame growing from 0 to full size
-    growEasing: [{}, 0, {}, {}],
-    revealFadeDuration: 450, // ms, video fades in once the frame's fully drawn
-    holdDuration: 6600, // ms the video plays before closing back up (~one loop)
-    closeFadeDuration: 450, // ms, video fades out before the drag-back starts
-    closeDuration: 900, // ms, the drag back — frame shrinking from full size to 0
-    closeEasing: [{}, 0, {}, {}],
-    floatAmplitude: 14, // px, how far the cursor/tag bob up and down once settled
-    floatDuration: 1600, // ms, one full up-down cycle of that bob
   },
 
   codeSingle: {
@@ -186,27 +117,6 @@ const DEFAULT_CONFIG = {
           { type: 'image', src: 'assets/signature-4-bag.jpg', weight: 730, caption: 'miu miu moo moo' },
         ],
       },
-    ],
-  },
-
-  collage: {
-    startSize: { w: 14, h: 18 }, // vh, box size the moment the beat appears
-    finalSize: { w: 100, h: 60 }, // vh, fully spread box size
-    bracketGap: 5, // px, distance from brackets (independent of the global bracket gap)
-    growDuration: 650, // ms, box width/height transition
-    growEasing: [{}, {}, {}, {}],
-    staggerStart: 120, // ms, when the 4th-closest photo starts (the 3 closest start at 0)
-    staggerStep: 110, // ms, added per photo after that
-    opacityDuration: 610, // ms
-    transformDuration: 1730, // ms, position/scale — intentionally longer than opacity
-    photos: [
-      { x: -32, y: -63, w: 164, h: 150 },
-      { x: -139, y: 88, w: 132, h: 129 },
-      { x: 97, y: 32, w: 148, h: 270 },
-      { x: -270, y: -2, w: 236, h: 110 },
-      { x: 231, y: -70, w: 158, h: 155 },
-      { x: 313, y: 35, w: 106, h: 137 },
-      { x: 36, y: 51, w: 185, h: 119 },
     ],
   },
 
@@ -375,39 +285,6 @@ const DEFAULT_CONFIG = {
     maxScale: 1, // the dot's size at the peak of the pulse
     duration: 1400, // ms, one full small-big-small cycle
     easing: [0.45, 0, 0.55, 1], // cubic-bezier control points
-  },
-
-  story: {
-    mode: 'letter', // 'letter' | 'word' | 'phrase' — reveal granularity, switchable in the debug panel
-    typeSpeed: 30, // ms per character — fallback speed for any phrase not listed below
-    pauseAfterComma: 480, // ms, extra pause right after typing a "," or ":" (like the intro's pause after "hey,")
-    // Per-phrase typing speed (ms/char), keyed by the phrase `id`s in
-    // STORY_LINES (script.js) — lets each chunk of each story type at its
-    // own pace. Debug panel builds one slider per entry here automatically.
-    phraseSpeeds: {
-      iDesign: 30,
-      recipes: 30,
-      twoYears: 30,
-      fourProjects: 30,
-      oneTopic: 30,
-      noOneTalks: 30,
-      restroom: 30,
-      iFirstLearned: 30,
-      generativeVisuals: 30,
-    },
-    eraseSpeed: 20, // ms per character, erasing from the end
-    holdAfterTyped: 2800, // ms a fully-typed line stays up — long enough to actually read it
-    pauseBeforeNext: 600, // ms blank pause after erasing, before the next line types in
-    maxWidth: 700, // px — ~5-6 words/line, exactly 2 lines for all 3 story sentences (measured)
-  },
-
-  behavior: {
-    // pauseOnHover removed entirely (not just defaulted off) — per
-    // feedback, the only thing that should ever pause autoplay is
-    // clicking a word in the hero (see jumpToChapterAndPause in
-    // script.js); the mouse just resting near the center of the page
-    // used to pause it too.
-    keyboardNav: true,
   },
 
   // The Featured Work cards below the hero, matching Figma's 4 projects.
@@ -644,32 +521,9 @@ function applyConfigToCSSVars() {
   root.setProperty('--cfg-playground-row-gap', `${CONFIG.playground.rowGap}px`);
   root.setProperty('--cfg-playground-caption-gap', `${CONFIG.playground.captionGap}px`);
 
-  root.setProperty('--cfg-bracket-gap', `${CONFIG.bracket.gap}px`);
-  root.setProperty('--cfg-resize-duration', `${CONFIG.bracket.resizeDuration}ms`);
-  root.setProperty('--cfg-resize-easing', bez(CONFIG.bracket.resizeEasing));
-  root.setProperty('--cfg-story-max-width', `${CONFIG.story.maxWidth}px`);
-  root.setProperty('--cfg-fade-duration', `${CONFIG.bracket.fadeDuration}ms`);
-
-  root.setProperty('--cfg-sig-size', `${CONFIG.signature.size}vh`);
-  root.setProperty('--cfg-sig-letter-gap', `${CONFIG.signature.letterGap}px`);
-  root.setProperty('--cfg-sig-collapse-duration', `${CONFIG.signature.collapseDuration}ms`);
-  root.setProperty('--cfg-sig-collapse-easing', bez(CONFIG.signature.collapseEasing));
-  root.setProperty('--cfg-sig-reveal-duration', `${CONFIG.signature.revealDuration}ms`);
-
-  root.setProperty('--cfg-design-size', `${CONFIG.designFrame.size}vh`);
-  root.setProperty('--cfg-design-gap', `${CONFIG.designFrame.gap}px`);
-  root.setProperty('--cfg-design-float-amplitude', `${CONFIG.designFrame.floatAmplitude}px`);
-  root.setProperty('--cfg-design-float-duration', `${CONFIG.designFrame.floatDuration}ms`);
-
   root.setProperty('--cfg-code-size', `${CONFIG.codeSingle.size}vh`);
   root.setProperty('--cfg-code-duration', `${CONFIG.codeSingle.fadeScaleDuration}ms`);
   root.setProperty('--cfg-code-start-scale', CONFIG.codeSingle.startScale);
-
-  root.setProperty('--cfg-collage-bracket-gap', `${CONFIG.collage.bracketGap}px`);
-  root.setProperty('--cfg-collage-grow-duration', `${CONFIG.collage.growDuration}ms`);
-  root.setProperty('--cfg-collage-grow-easing', bez(CONFIG.collage.growEasing));
-  root.setProperty('--cfg-collage-opacity-duration', `${CONFIG.collage.opacityDuration}ms`);
-  root.setProperty('--cfg-collage-transform-duration', `${CONFIG.collage.transformDuration}ms`);
 
   root.setProperty('--cfg-work-meta-gap', `${CONFIG.workCard.metaGap}px`);
   root.setProperty('--cfg-work-desc-gap', `${CONFIG.workCard.descGap}px`);
