@@ -504,33 +504,89 @@ a {
   }
 }
 
-/* ===== FOOTER ===== */
-/* Full viewport height with its content centered — per feedback, scrolling
-   all the way down should show ONLY the footer filling the screen, not a
-   partial view of it alongside the tail end of Featured Work. Featured
-   Work's own generous bottom padding (see .featured-work) provides the
-   "enough spacing" the same feedback asked for before this starts. */
+/* ===== FOOTER =====
+   A slim single row: name/updated-date on the left, social links on the
+   right (the skyhook balance toy that used to sit between them is hidden
+   for now — see .footer-middle[hidden] below). Same 1280px content-width
+   mechanism as the header/hero/Featured Work (see their own comments) —
+   max-width + auto margins, not fixed side padding, so this row actually
+   spans edge-to-edge with the rest of the page's content at 1280px+. */
 .site-footer {
-  position: relative; /* anchors .footer-mini, pinned to the bottom of this section (see below) */
-  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 56px 56px 48px;
+  /* flex-end, not center — "Last updated..." (under the bigger name line)
+     and the social icon row should sit on the same bottom edge, not have
+     the single-line icons float centered against the whole two-line name
+     block. */
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 32px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 0;
 }
 
-.footer-connect-title {
-  font-size: 36px;
+@media (max-width: 1280px) {
+  .site-footer {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* About page only — per feedback, the footer needed more room above it
+   too (on top of .about-gallery's own bigger bottom padding, above). */
+.about-page .site-footer {
+  margin-top: 60px;
+}
+
+.footer-about {
+  text-align: left;
+}
+
+.footer-about-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
   letter-spacing: -0.06em;
 }
 
-.footer-connect-sub {
-  font-size: 20px;
+/* A plain status-style dot, pink to match the theme color — purely
+   decorative (no live state behind it), same as the hero's own small
+   chapter dots used a dot for "progress" rather than text. */
+.footer-about-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cfg-theme-color, #ff2e8a);
+  flex-shrink: 0;
+}
+
+.footer-about-updated {
+  font-size: 16px;
+  color: #b5b5b5;
   letter-spacing: -0.06em;
-  margin-top: 2px;
+  margin-top: 4px;
+}
+
+.footer-middle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* The skyhook toy is hidden for now (see the `hidden` attribute in each
+   page's own HTML) — needed because `display: flex` above would otherwise
+   win over the browser's own `[hidden] { display: none }` default (same
+   cascade origin, and this selector is more specific). */
+.footer-middle[hidden] {
+  display: none;
+}
+
+.footer-skyhook-count {
+  font-size: 13px;
+  color: #a0a0a0;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
 }
 
 .footer-social {
@@ -575,113 +631,61 @@ a {
   -webkit-mask-image: url('assets/icon-github.svg');
 }
 
-.footer-social-icon--email {
-  width: 20px;
-  height: 20px;
-  mask-image: url('assets/icon-email.svg');
-  -webkit-mask-image: url('assets/icon-email.svg');
+/* The 4th social link is a plain "@" character instead of an icon (per the
+   new footer's reference) — same gray-to-theme-color hover as the other
+   three, just done with `color` instead of a mask, since there's no SVG
+   silhouette to clip. */
+.footer-social-at {
+  font-size: 20px;
+  line-height: 1;
+  color: #7c7c7c;
+  transition: color 200ms ease;
 }
 
 .footer-social a:hover .footer-social-icon {
   background-color: var(--cfg-theme-color, #ff2e8a);
 }
 
-/* ===== FOOTER: the "photo on a spring" widget =====
-   See mountFooterSpring() in script.js for the physics — this just lays
-   out the box it draws into. Fixed pixel size (not responsive) since it's
-   a small decorative toy, not content; sized to comfortably fit the photo
-   plus both anchor dots and the strings' resting diagonal without
-   clipping. overflow:visible (unlike the old .footer-sketch) since a drag
-   can swing the photo and its strings right up against this box's own
-   edges — html/body's own overflow-x:hidden is what actually stops that
-   from re-opening the page's horizontal scroll, not a clip here. */
-.footer-spring {
-  position: relative;
-  width: 560px;
-  height: 420px;
-  overflow: visible;
+.footer-social a.footer-social-at:hover {
+  color: var(--cfg-theme-color, #ff2e8a);
 }
 
-.footer-spring-lines {
-  position: absolute;
-  inset: 0;
+/* ===== FOOTER: the "skyhook" balance toy =====
+   See mountFooterSkyhook() in footer-skyhook.js for the physics — this
+   just lays out the box it draws into. Fixed pixel size (not responsive),
+   same reasoning as the old footer-spring box: it's a small decorative
+   toy, not reflowable content. */
+.footer-skyhook {
+  width: 220px;
+  height: 170px;
+  overflow: visible; /* a flick can swing a ball past the box's own resting bounds */
+}
+
+.footer-skyhook-svg {
   width: 100%;
   height: 100%;
-  overflow: visible; /* a string can swing past the box's own edge mid-drag */
-  pointer-events: none; /* decorative only — never blocks a click/drag meant for the photo */
+  touch-action: none; /* a touch-drag moves a ball instead of scrolling the page */
 }
 
-/* Both string paths AND the two anchor dots live in here (drawn fresh every
-   frame by mountFooterSpring — see script.js) — same light-gray-line /
-   theme-colored-dot language as the hero's own spring system
-   (BallSpring/Spring, code-sketch.js), so this reads as the same kind of
-   object, just a smaller standalone instance of it. */
-.footer-spring-lines path {
+.footer-skyhook-stand {
+  stroke: #d8d8d8;
+  stroke-width: 1;
+  fill: none;
+}
+
+ellipse.footer-skyhook-stand {
+  fill: #fff;
+}
+
+.footer-skyhook-wire {
   fill: none;
   stroke: #d8d8d8;
   stroke-width: 1;
 }
 
-.footer-spring-lines circle {
+.footer-skyhook-ball {
   fill: var(--cfg-theme-color, #ff2e8a);
-}
-
-/* The photo itself — position/rotation are set every frame from JS
-   (transform: translate + rotate, around its own center), so nothing
-   positional belongs here, only its constant look. */
-.footer-spring-photo {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 190px;
-  aspect-ratio: 3 / 4; /* signature-5.jpg is 1500x2000 — exactly 3:4 */
-  object-fit: cover;
-  border-radius: var(--cfg-footer-photo-radius, 12px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
   cursor: grab;
-  touch-action: none; /* lets a touch-drag move the photo instead of scrolling the page */
-  user-select: none;
-}
-
-.footer-spring-photo.is-dragging {
-  cursor: grabbing;
-}
-
-/* Per feedback: not stickied to the viewport (that was a misread of an
-   earlier version) — just centered, at the bottom of the FOOTER section
-   (which is itself the bottom of the page), not vertically centered with
-   the rest of the footer content above. position:absolute against
-   .site-footer (position:relative) does that without following scroll.
-   bottom offset matches the debug-toggle gear's own 20px (debug-panel.css)
-   — per feedback, the copyright line's gap to the true bottom of the page
-   should read the same as the gear icon's. */
-.footer-mini {
-  position: absolute;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-.footer-mini-mark {
-  font-size: 20px;
-  color: var(--cfg-theme-color, #ff2e8a);
-  letter-spacing: -0.06em;
-}
-
-.footer-mini-bio {
-  font-size: 16px;
-  color: #7c7c7c;
-  letter-spacing: -0.06em;
-  line-height: 1.4;
-  margin-top: 4px;
-}
-
-.footer-mini-copyright {
-  font-size: 10px;
-  color: #7c7c7c;
-  letter-spacing: -0.06em;
-  margin-top: 4px;
 }
 
 /* ===== PLAYGROUND GALLERY (playground.html) =====
@@ -1095,8 +1099,10 @@ a {
      plus its shadow's blur radius, as long as that's less than this
      padding, the lift never reaches this box's own edge and so never gets
      clipped by the overflow-y below. The track itself (not this element)
-     carries the fixed 290px photo height — see .about-gallery-track. */
-  padding: 24px 0;
+     carries the fixed 290px photo height — see .about-gallery-track.
+     Bottom is bigger than top on purpose — per feedback, the gallery
+     needed more room before the footer starts. */
+  padding: 24px 0 96px;
   /* overflow-x hidden is what hides the track's off-screen duplicate set
      (see .about-gallery-track below) — that part's load-bearing.
      overflow-y is ALSO hidden (not "visible"/"auto") on purpose: with the
@@ -1389,6 +1395,26 @@ a {
 
 .case-title strong {
   font-weight: 600;
+}
+
+/* B-Line only — "My role on the team:" reads as its own heading rather
+   than a minor label, so it matches .case-title's shared 28px
+   (--cfg-case-title-size, now 28 for all 3 case studies — see
+   CONFIG.caseStudy.template.titleSize, config.js) instead of its own old
+   32px. Font stays the shared Instrument Sans (no more Libre Baskerville)
+   — per feedback, the serif didn't stay. */
+.case-study-page--bline .case-role-note-label {
+  font-size: 28px;
+}
+
+/* Same reasoning for the "Insight N" sub-headings (Who we tested, etc.) —
+   per feedback, these should look exactly like "How we ran user tests"
+   (a plain .case-title): 28px, regular (not medium) weight, and the grey
+   de-emphasis that made sense at their old smaller size is dropped too. */
+.case-study-page--bline .case-insight-title {
+  font-size: 28px;
+  font-weight: 400;
+  color: #1a1a1a;
 }
 
 /* "matchspace" inside "Introducing matchspace" — the case study's own

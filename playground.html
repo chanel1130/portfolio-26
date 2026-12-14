@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@100;200;300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=110" />
+  <link rel="stylesheet" href="style.css?v=120" />
   <link rel="stylesheet" href="debug-panel.css?v=5" />
 </head>
 <body class="playground-page">
@@ -40,32 +40,29 @@
   <main class="playground-gallery" id="playgroundGallery"></main>
 
   <!-- ===== FOOTER ===== -->
-  <!-- Identical markup to index.html's. -->
   <footer class="site-footer">
-    <div class="footer-connect">
-      <h2 class="footer-connect-title">let's connect :)</h2>
-      <p class="footer-connect-sub">or meet me in NYC for coffee!</p>
+    <div class="footer-about">
+      <p class="footer-about-name"><span class="footer-about-dot"></span>Chanel Feng</p>
+      <p class="footer-about-updated">Last updated 12/14/2026</p>
+    </div>
+
+    <!-- The "skyhook" balance toy: a pendulum+spin physics sim drawn as
+         plain SVG (thin gray wire/pin/base, pink balls) — drag a ball to
+         push it. Built and driven by mountFooterSkyhook() in
+         footer-skyhook.js (plain DOM + SVG, no p5, so every page can load
+         it without also loading the p5 library). -->
+    <div class="footer-middle" hidden>
+      <div class="footer-skyhook" id="footerSkyhook">
+        <svg class="footer-skyhook-svg" id="footerSkyhookSvg"></svg>
+      </div>
+      <p class="footer-skyhook-count" id="footerSkyhookCount">0 swings</p>
     </div>
 
     <div class="footer-social">
       <a href="https://www.linkedin.com/in/chanelfeng/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="footer-social-icon footer-social-icon--linkedin"></span></a>
       <a href="https://www.instagram.com/chanel_feng0102/" target="_blank" rel="noopener" aria-label="Instagram"><span class="footer-social-icon footer-social-icon--instagram"></span></a>
       <a href="https://github.com/chanel1130" target="_blank" rel="noopener" aria-label="GitHub"><span class="footer-social-icon footer-social-icon--github"></span></a>
-      <a href="mailto:chanelfeng12@gmail.com" aria-label="Email"><span class="footer-social-icon footer-social-icon--email"></span></a>
-    </div>
-
-    <!-- Same photo-on-a-spring as index.html's footer — mountFooterSpring()
-         (footer-spring.js) only looks up these ids, so this is a drop-in
-         copy of that same markup. -->
-    <div class="footer-spring" id="footerSpring">
-      <svg class="footer-spring-lines" id="footerSpringLines"></svg>
-      <img class="footer-spring-photo" id="footerSpringPhoto" src="assets/signature-2.png" alt="" draggable="false" />
-    </div>
-
-    <div class="footer-mini">
-      <p class="footer-mini-mark">(c.f)</p>
-      <p class="footer-mini-bio">Studying at Pratt Institute<br />Based in NYC</p>
-      <p class="footer-mini-copyright">© 2026  Chanel Feng</p>
+      <a href="mailto:chanelfeng12@gmail.com" aria-label="Email" class="footer-social-at">@</a>
     </div>
   </footer>
 
@@ -73,11 +70,11 @@
   <button id="debugToggle" class="debug-toggle" aria-label="Toggle animation debug panel" title="Animation debug panel (d)">⚙</button>
   <div id="debugPanel" class="debug-panel" hidden></div>
 
-  <script src="config.js?v=63"></script>
-  <script src="footer-spring.js?v=1"></script>
+  <script src="config.js?v=66"></script>
+  <script src="footer-skyhook.js?v=1"></script>
   <script src="header-scroll.js?v=1"></script>
-  <script src="playground.js?v=2"></script>
+  <script src="playground.js?v=4"></script>
   <script src="bake-config.js?v=1"></script>
-  <script src="debug-panel.js?v=45"></script>
+  <script src="debug-panel.js?v=46"></script>
 </body>
 </html>

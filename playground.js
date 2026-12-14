@@ -62,7 +62,7 @@ function renderPlaygroundGallery() {
 // position:fixed on every page, so .playground-gallery needs this same
 // exact top offset to clear it) — duplicated here rather than shared,
 // since it's only a few lines and pulling in all of script.js just for
-// this would defeat the point of footer-spring.js's own split.
+// this would defeat the point of footer-skyhook.js's own split.
 const siteHeaderEl = document.querySelector('.site-header');
 function syncHeaderHeightVar() {
   const h = siteHeaderEl.getBoundingClientRect().height;
@@ -72,4 +72,4 @@ syncHeaderHeightVar();
 window.addEventListener('resize', syncHeaderHeightVar);
 
 renderPlaygroundGallery();
-mountFooterSpring(); // footer-spring.js — same footer widget as index.html
+// mountFooterSkyhook(); // hidden for now (see .footer-middle[hidden], index.html) — uncomment together with removing that attribute to bring it back

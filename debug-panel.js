@@ -65,24 +65,6 @@ const FIELD_SECTIONS = [
     ],
   },
   {
-    // Drives mountFooterSpring() (script.js) — every field here is read
-    // fresh every animation frame, so each slider updates the footer's
-    // photo-on-a-spring live, with nothing to re-mount or refresh.
-    title: 'Footer spring',
-    fields: [
-      { path: 'footerSpring.ballOffsetX', label: 'Ball location (x)', min: 60, max: 260, step: 1, unit: 'px' },
-      { path: 'footerSpring.ballOffsetY', label: 'Ball location (y)', min: -150, max: 150, step: 1, unit: 'px' },
-      { path: 'footerSpring.ballGap', label: 'Offset: image ↔ balls', min: -80, max: 150, step: 1, unit: 'px' },
-      { path: 'footerSpring.ballRadius', label: 'Ball size', min: 2, max: 20, step: 1, unit: 'px' },
-      { path: 'footerSpring.photoX', label: 'Image location (x)', min: -150, max: 150, step: 1, unit: 'px' },
-      { path: 'footerSpring.photoY', label: 'Image location (y)', min: -50, max: 200, step: 1, unit: 'px' },
-      { path: 'footerSpring.photoWidth', label: 'Image size', min: 100, max: 300, step: 1, unit: 'px' },
-      { path: 'footerSpring.attachInset', label: 'Line connecting point', min: 0, max: 150, step: 1, unit: 'px' },
-      { path: 'footerSpring.springK', label: 'Spring k', min: 0.02, max: 0.3, step: 0.01, unit: '' },
-      { path: 'footerSpring.photoRadius', label: 'Image corner radius', min: 0, max: 100, step: 1, unit: 'px' },
-    ],
-  },
-  {
     // Captions are the only thing here meant to be edited often — onChange
     // re-renders the gallery immediately (same pattern as Featured Work's
     // text fields re-rendering via onConfigChanged → renderPlaygroundGallery()).

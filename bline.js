@@ -16,7 +16,7 @@ function syncHeaderHeightVar() {
 syncHeaderHeightVar();
 window.addEventListener('resize', syncHeaderHeightVar);
 
-mountFooterSpring(); // footer-spring.js — same footer widget as every other page
+// mountFooterSkyhook(); // hidden for now (see .footer-middle[hidden], index.html) — uncomment together with removing that attribute to bring it back
 
 // ---- Scroll-spy: highlights the nav link for whichever section you're
 // currently reading — identical to nyugo.js's own copy of this. ----

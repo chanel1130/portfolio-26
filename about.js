@@ -396,4 +396,4 @@ renderAboutPage();
 mountAboutHeadingReplay();
 mountAboutGalleryHover();
 mountAboutPhotoHover();
-mountFooterSpring(); // footer-spring.js — same footer widget as index.html/playground.html
+// mountFooterSkyhook(); // hidden for now (see .footer-middle[hidden], index.html) — uncomment together with removing that attribute to bring it back

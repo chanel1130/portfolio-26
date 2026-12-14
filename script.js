@@ -2,8 +2,8 @@
 // index.html's own script: the hero's live code sketch (the p5 "balls on
 // springs" sim + its two sliders), the Featured Work grid (built from
 // CONFIG.work, config.js), and the Featured Work hover tooltip. Shared bits
-// used by other pages (the footer spring, header-scroll syncing) live in
-// their own files — see footer-spring.js and header-scroll.js.
+// used by other pages (the footer skyhook, header-scroll syncing) live in
+// their own files — see footer-skyhook.js and header-scroll.js.
 // ============================================================================
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -360,8 +360,9 @@ function initScrollTypewriter() {
   els.forEach((el) => observer.observe(el));
 }
 
-// mountFooterSpring() lives in footer-spring.js (shared with playground.html) —
-// loaded as its own <script> tag in index.html, called from the Boot section below.
+// mountFooterSkyhook() lives in footer-skyhook.js (shared with every other
+// page) — loaded as its own <script> tag in index.html, called from the
+// Boot section below.
 
 // ============================================================================
 // Boot
@@ -395,7 +396,7 @@ document.querySelector('.logo').addEventListener('click', (e) => {
 renderWorkCards();
 mountWorkCardHover();
 initScrollTypewriter();
-mountFooterSpring();
+// mountFooterSkyhook(); // hidden for now (see .footer-middle[hidden], index.html) — uncomment together with removing that attribute to bring it back
 
 // The code sketch's ballCount/speed/size/mode sliders are position:fixed to
 // the viewport (see .code-sketch-controls) so they stay put regardless of
@@ -413,6 +414,6 @@ updateFixedControlsVisibility();
 // mountV2CodeSketch() (which needs createCodeSketch) is called from the end
 // of code-sketch.js, not here — that file (and the CODE_SKETCH_CROP/
 // createCodeSketch it defines) loads AFTER this one, so calling it this
-// early would hit them before they exist. mountFooterSpring() (above) has
+// early would hit them before they exist. mountFooterSkyhook() (above) has
 // no such dependency — it's plain DOM/SVG, nothing from code-sketch.js —
 // so it runs straight from here instead of waiting.

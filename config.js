@@ -55,25 +55,6 @@ const DEFAULT_CONFIG = {
     mode: '',
   },
 
-  // The footer's "photo on a spring" (see mountFooterSpring, footer-spring.js
-  // — shared by both index.html and playground.html, since both have this
-  // same footer). All in px, in the .footer-spring box's own local
-  // coordinate space (560×420 — see W/H there), read fresh every animation
-  // frame, so every one of these updates live as its slider moves, with no
-  // page reload.
-  footerSpring: {
-    ballOffsetX: 224, // each anchor dot's distance left/right of the photo's resting center
-    ballOffsetY: -105, // each anchor dot's height, relative to the photo's resting center (negative = higher up)
-    ballGap: 25, // extra push OUT along that same direction (negative pulls the dot back in toward the photo) — on top of ballOffsetX/Y, not instead of it
-    ballRadius: 10,
-    photoX: 0, // the photo's resting position, relative to the box's own center
-    photoY: 16,
-    photoWidth: 300, // height follows from this via the photo's fixed 3:4 aspect ratio
-    attachInset: 133, // how far into the photo (from its edge) each string's attach point sits — bigger closes any gap further
-    springK: 0.04, // how stiffly the photo springs back to rest after being dragged and released
-    photoRadius: 8, // px — corner rounding, pushed to --cfg-footer-photo-radius (style.css)
-  },
-
   // playground.html's gallery — per Figma (the "playground" frame). Each
   // row is a run of same-height tiles (video or image) whose WIDTHS below
   // are relative weights (flex-grow), not literal px — so the row always
@@ -318,7 +299,7 @@ const DEFAULT_CONFIG = {
     insightGap: 120, // px, gap above each "Insight N" title (Research & Design Process)
     template: {
       subtitleSize: 12, // px
-      titleSize: 32, // px
+      titleSize: 28, // px
       descriptionSize: 16, // px
       subtitleToTitle: 16, // px, gap: subtitle -> title
       titleToDescription: 16, // px, gap: title -> description
@@ -374,7 +355,7 @@ const DEFAULT_CONFIG = {
       title: 'WeFIRE',
       status: 'Shipped 2025',
       tags: 'Product Design, UX for AI',
-      description: "Designing Trust for WeFIRE's Personal Finance AI Assistant",
+      description: "Designing trust for WeFIRE's personal finance AI assistant",
       image: 'assets/work-images/wefire-thumbnail.jpg',
     },
   ],
@@ -514,8 +495,6 @@ function applyConfigToCSSVars() {
   const root = document.documentElement.style;
 
   root.setProperty('--cfg-theme-color', CONFIG.theme.color);
-
-  root.setProperty('--cfg-footer-photo-radius', `${CONFIG.footerSpring.photoRadius}px`);
 
   root.setProperty('--cfg-playground-item-gap', `${CONFIG.playground.itemGap}px`);
   root.setProperty('--cfg-playground-row-gap', `${CONFIG.playground.rowGap}px`);

@@ -3,7 +3,7 @@
 // scrolling UP — regardless of scroll position (not just "past the hero"),
 // so it's out of the way while reading but always one scroll-up away.
 // Shared by index.html/playground.html/about.html (one <script> tag each),
-// same pattern as footer-spring.js.
+// same pattern as footer-skyhook.js.
 // ============================================================================
 
 function mountHeaderScroll() {
